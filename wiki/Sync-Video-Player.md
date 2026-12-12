@@ -1,0 +1,44 @@
+# Sync Video Player
+
+The main player. Select its root object to see these options.
+
+## Playback
+
+| Option | What it does |
+|---|---|
+| Default URL | Plays when the world loads. If a URL source (playlist, queue) is also set, this plays first. |
+| Interruptible | Whether another source, such as a queue, can cut the default URL short. |
+| URL Source Manager | Where playlists, queues and other URL sources are connected. Press **+** to create one. |
+| URL Remapper | Swaps chosen URLs for others, per platform (for example a Quest-friendly version). |
+| URL Info Resolver | Looks up and remembers titles and authors for URLs. |
+| Loop | Starts the track again when it ends. |
+| Retry on Error | Keeps trying the same URL after an error. |
+| Auto Failover to AVPro | If the automatic source fails in some cases, tries AVPro instead. |
+| Hold Loaded Videos | Loads videos but waits for a signal from another component before playing. |
+| Default Video Source | Which video source to start with, or Auto to choose per URL. |
+| Default Screen Fit | How videos that don't match the screen's shape are fitted. |
+
+## Zones
+
+| Option | What it does |
+|---|---|
+| Playback Enabled | Whether each player's own playback is on when they join. |
+| Playback Zone | A Tracked Zone Trigger the player must stand in for video to keep playing. |
+| Exclusion Zones | Tracked Zone Triggers that stop playback for whoever walks into them. |
+
+## Sync
+
+| Option | What it does |
+|---|---|
+| Sync Frequency | How often to check whether playback has drifted. |
+| Sync Threshold | How far out of step playback must be before it's corrected. |
+| Auto Internal AV Sync | Experimental: periodically re-lines-up sound and picture. Can stutter. |
+
+## Security & Access Control
+
+See [[Access Control|Access-Control]]. **Default Locked** starts the player locked to whoever the access control allows.
+
+## Logging & Debug
+
+Connect a **Debug Log** (and, on some components, a **Debug State** panel) to see what the player is doing.
+Press **+** to create one next to the player. See [[CommonRBI]].

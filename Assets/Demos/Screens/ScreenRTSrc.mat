@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ScreenRTSrc
-  m_Shader: {fileID: 4800000, guid: 28c5ce8bae2740b4cb92ca7631d06c02, type: 3}
+  m_Shader: {fileID: 4800000, guid: 91152d5ab8a64983bacb1425c2f003ae, type: 3}
   m_ShaderKeywords: APPLY_GAMMA _ _EMISSION _GLOSSYREFLECTIONS_OFF _SPECULARHIGHLIGHTS_OFF
   m_LightmapFlags: 1
   m_EnableInstancingVariants: 0

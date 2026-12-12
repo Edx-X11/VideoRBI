@@ -1,6 +1,5 @@
 ﻿
 using System;
-using Texel;
 using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;

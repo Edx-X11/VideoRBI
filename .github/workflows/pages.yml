@@ -1,0 +1,38 @@
+# Publishes the website and the VRChat Creator Companion listing (vpm.json + package zips) to GitHub Pages
+# whenever main changes.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["Website/**", "Packages/com.edx-x11.*/**", "tools/build.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: python3 tools/build.py site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

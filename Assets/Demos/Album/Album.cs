@@ -5,9 +5,9 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 
-namespace Texel
+namespace RBI
 {
-    [AddComponentMenu("Texel/Album/Album")]
+    [AddComponentMenu("VideoRBI/Album/Album")]
     [UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
     public class Album : UdonSharpBehaviour
     {

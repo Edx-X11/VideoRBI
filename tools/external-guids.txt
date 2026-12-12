@@ -1,0 +1,71 @@
+# GUIDs of assets that live outside this repo: Unity, UdonSharp, the VRChat SDK, AudioLink, and the Udon
+# programs UdonSharp generates. tools/check.py accepts references to these. Add to it only after checking
+# that a new reference really is to one of those.
+0000000000000000e000000000000000  Unity built-in resources
+0000000000000000f000000000000000  Unity built-in extra resources
+04ae446719447174586d089a5c27914b  used by Catalog Entry.prefab
+06a570eae50e35141bcebf4167647871  used by Playlist Entry.prefab
+075f3e7f5409974418aa5decb80c6721  used by Playlist Content.prefab
+090a721b48f372146a65c904d0091577  used by ScreenManager.prefab
+0cd44c1031e13a943bb63640046fad76  used by Load Url Button.prefab
+0d0b652f32a2cc243917e4028fa0f046  used by Options Panel.prefab
+0e868f48391856a49b657166b8e90ab6  used by Queue.prefab
+1358b74f2ffb40f40ae84eeecefa8083  used by PlaylistData.prefab
+140e85240ce062d47a802bf48234bb8d  used by Options Panel.prefab
+18e9129995c240f4c91b1e1246787563  used by Queue Entry.prefab
+1aa08ab6e0800fa44ae55d278d1423e3  used by Options Panel.prefab
+1b9c8804d985a114f90829e6eefb1e7e  used by Video Source UI.prefab
+1f23b9165bfde9247801c898c2177d1a  used by Video Manager.prefab
+28e3c1ca419f0f449877138fcaa5746f  used by URL Info Resolver.prefab
+297f6e29ffe480945bf5c6b9f7a20f33  used by RTBlank.prefab
+2a4db7a114972834c8e4117be1d82ba3  used by Options Panel.prefab
+30649d3a9faa99c48a7b1166b86bf2a0  used by Playlist Content.prefab
+306cc8c2b49d7114eaa3623786fc2126  used by Playlist Content.prefab
+31a19414c41e5ae4aae2af33fee712f6  used by Options Panel.prefab
+3245ec927659c4140ac4f8d17403cc18  used by Playlist Content.prefab
+32b271fa30c04954a9896f99cce1e8fd  used by Load Playlist Button.prefab
+45115577ef41a5b4ca741ed302693907  VRChat UdonBehaviour
+4e29b1a8efbd4b44bb3f3716e73f07ff  Unity UI Button
+5136146375e9a0a498a72a0091b40cc1  UdonSharp assembly definition
+5453d7c6d3828704d8e4aabacfc7cfc9  used by Playlist Content.prefab
+59f8146938fff824cb5fd77236b75775  used by Options Panel.prefab
+5ce70d09497740442a54a489eb92a02a  used by Input Proxy.prefab
+5f63e757288e9af40b8237feea53b597  used by Audio Manager.prefab
+5f7201a12d95ffc409449d95f23cf332  Unity UI Text
+661092b4961be7145bfbe56e1e62337b  VRChat SDK component
+67db9e8f0e2ae9c40bc1e2b64352a6b4  used by LocalControlsSlim.prefab
+6b211efdd15e4c946a3c50056a65b341  used by Playlist.prefab
+6d32c7457a8acdf4398bf2c3d9462e0f  used by Sync Video Player Base.prefab
+7001b966be31d7944a6ff49a7433684a  used by PlayerControls.prefab
+7359dfd08f7733f46b0e7cad269bb71a  used by Audio Fade Zone.prefab
+7675b8a0df1c25344a20d75ab490ae57  used by AVProTemplate.prefab
+786f561b15e85a84fb927519e909482d  used by ARC.prefab
+8bf8d057ccbd1cb498d087b1f365ef50  used by Playlist Content.prefab
+9085046f02f69544eb97fd06b6048fe2  used by Options Panel.prefab
+9788d723ed7eac946a9a599e4a6ba940  used by ScreenErrorBlocked.mat
+979bb3f35e0d89344a593a354da53809  used by SyncPlaybackZone.prefab
+9e6f3924698baaf47a1f18129b29e93b  used by LocalControlsSlim.prefab
+a35e9ce510b0e5e449ea31895ced62c4  used by Global.prefab
+a4e9996270dc6db408e8d0d869c2f7f9  used by Global.prefab
+aab14dbc9fa97864583f7ba1d2196a90  used by Source Manager.prefab
+abf71a17ce41e6547afa5c5f20c60a3b  used by RenderOutProperties.prefab
+b4b1f540305427741baab7fe9f215a89  used by Basic Sync Video Player.prefab
+c0cddcce4d7b23b40b3a5dd89fde9b84  used by Basic Sync Video Player.prefab
+c0fe929c51a47c04eb4738aec65d7fe3  used by Local Video Player Base.prefab
+c333ccfdd0cbdbc4ca30cef2dd6e6b9b  UdonSharp program asset
+c4da10a2fcbf2ef43a499fcdca12ae50  used by Dependent Source.prefab
+cd29a871b9a3a1b4fa307fdcc68de817  used by Playlist Content.prefab
+d00f01e640206d2468931de25a1fe04e  used by Load Url Button.prefab
+d0b148fe25e99eb48b9724523833bab1  used by Options Panel.prefab
+d199490a83bb2b844b9695cbf13b01ef  used by Options Panel.prefab
+d963f15d9d30cf5499bff7a3e9dcaaa7  used by Catalog Entry.prefab
+dc08c31708500b24686f590ce89a608b  used by URL Remapper.prefab
+dc42784cf147c0c48a680349fa168899  used by Load Url Button.prefab
+dc9f4a39c8192e04c877b0f26d6b3647  used by Basic Sync Video Player.prefab
+dd968899675a5844eb77098329b7d2cc  used by Black.prefab
+e66de5930ba0a5e499bddf45c154ca37  used by VideoScreenRBI.mat
+f24a31ce99a92054bbbc7d39424ebbff  used by Local Video Player Base.prefab
+f828caf63ab400a4ca17108a5e608e03  used by Queue Content.prefab
+f86f887c23104f947bc8f48a1edab8ad  used by PlaylistCatalog.prefab
+fb47987ddcb93fe41abe40d024e9304e  used by Video Source Button.prefab
+fe87c0e1cc204ed48ad3b37840f39efc  Unity UI Image

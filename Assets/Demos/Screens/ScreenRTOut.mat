@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 8600000, guid: 490f34136249cc44eaebdc89ff475454, type: 2}
+        m_Texture: {fileID: 8600000, guid: d928ba21d5a8444bad2145e48f9d369e, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MarginTex:

@@ -4,9 +4,9 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 
-namespace Texel
+namespace RBI
 {
-    [AddComponentMenu("Texel/Album/Album Loader")]
+    [AddComponentMenu("VideoRBI/Album/Album Loader")]
     [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     public class AlbumLoader : UdonSharpBehaviour
     {

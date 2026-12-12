@@ -1,0 +1,17 @@
+{
+  "name": "com.edx-x11.commonrbi",
+  "displayName": "CommonRBI",
+  "version": "1.0.0",
+  "unity": "2022.3",
+  "description": "Shared building blocks for RBI's VRChat packages: events, access control, debug log and state panels, player zones and inspector helpers.",
+  "author": {
+    "name": "E_DX (Edx-X11)",
+    "email": "matt@etworks.xyz",
+    "url": "https://github.com/Edx-X11"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/Edx-X11/VideoRBI/wiki/CommonRBI",
+  "vpmDependencies": {
+    "com.vrchat.worlds": "^3.8.0"
+  }
+}

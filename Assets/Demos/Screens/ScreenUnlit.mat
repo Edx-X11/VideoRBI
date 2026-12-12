@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ScreenUnlit
-  m_Shader: {fileID: 4800000, guid: c6705ac77ed58cf4bb973c45ec814b5d, type: 3}
+  m_Shader: {fileID: 4800000, guid: f4f6d7b9c6394380a72d136b4e768375, type: 3}
   m_ShaderKeywords: _EMISSION _GLOSSYREFLECTIONS_OFF _SPECULARHIGHLIGHTS_OFF
   m_LightmapFlags: 1
   m_EnableInstancingVariants: 0

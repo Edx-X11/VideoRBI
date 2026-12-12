@@ -1,0 +1,30 @@
+# Checks every pull request and push without Unity: assets, references, C# balance, and that the site builds.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the packages
+        run: python3 tools/check.py
+      - name: Build the site and VCC listing
+        run: python3 tools/build.py site
+      - name: VideoRBI's CommonRBI requirement matches CommonRBI's version
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          want = json.load(open("Packages/com.edx-x11.videorbi/package.json"))["vpmDependencies"]["com.edx-x11.commonrbi"].lstrip("^~")
+          have = json.load(open("Packages/com.edx-x11.commonrbi/package.json"))["version"]
+          w, h = [int(x) for x in want.split(".")], [int(x) for x in have.split(".")]
+          print(f"VideoRBI needs CommonRBI ^{want}; CommonRBI is {have}")
+          sys.exit(0 if h[0] == w[0] and h >= w else "CommonRBI's version doesn't satisfy VideoRBI's requirement")
+          PY

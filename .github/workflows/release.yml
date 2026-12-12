@@ -1,55 +1,44 @@
-name: Build Release
+# Makes a GitHub release with both package zips. Run it from Actions > Release > Run workflow after bumping the
+# versions in both package.json files and adding a "## VideoRBI <version>" section to CHANGELOG.md.
+name: Release
 
-on: 
+on:
   workflow_dispatch:
-
-env:
-  packageName: "com.texelsaur.video"
+    inputs:
+      version:
+        description: "VideoRBI version, e.g. 1.0.0 (must match Packages/com.edx-x11.videorbi/package.json)"
+        required: true
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
     steps:
-    
-      - name: Checkout
-        uses: actions/checkout@v3
-    
-      - name: get version
-        id: version
-        uses: notiz-dev/github-action-json-property@7c8cf5cc36eb85d8d287a8086a39dac59628eb31
-        with: 
-            path: "Packages/${{env.packageName}}/package.json"
-            prop_path: "version"
-    
-      - name: Set Environment Variables
+      - uses: actions/checkout@v4
+      - name: Check
         run: |
-          echo "zipFile=${{ env.packageName }}-${{ steps.version.outputs.prop }}".zip >> $GITHUB_ENV
-          echo "unityPackage=${{ env.packageName }}-${{ steps.version.outputs.prop }}.unitypackage" >> $GITHUB_ENV
-        
-      - name: Create Zip
-        uses: thedoctor0/zip-release@09336613be18a8208dfa66bd57efafd9e2685657
-        with:
-          type: "zip"
-          directory: "Packages/${{env.packageName}}/"
-          filename: "../../${{env.zipFile}}" # make the zip file two directories up, since we start two directories in above
-          
-      - run: find "Packages/${{env.packageName}}/" -name \*.meta >> metaList
-          
-      - name: Create UnityPackage
-        uses: pCYSl5EDgo/create-unitypackage@cfcd3cf0391a5ef1306342794866a9897c32af0b
-        with:
-          package-path: ${{ env.unityPackage }}
-          include-files: metaList
-        
-        
-      - name: Make Release
-        uses: softprops/action-gh-release@1e07f4398721186383de40550babbdf2b84acfc5
-        with:
-          tag_name: ${{ steps.version.outputs.prop }}
-          files: |
-            ${{ env.zipFile }}
-            ${{ env.unityPackage }}
-            Packages/${{ env.packageName }}/package.json
+          python3 tools/check.py
+          have=$(python3 -c "import json;print(json.load(open('Packages/com.edx-x11.videorbi/package.json'))['version'])")
+          [ "$have" = "$VERSION" ] || { echo "package.json says $have, not $VERSION"; exit 1; }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION already exists"; exit 1; fi
+      - name: Release notes from CHANGELOG.md
+        run: |
+          python3 - > notes.md <<'PY'
+          import os, re, sys
+          v = os.environ["VERSION"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## VideoRBI " + re.escape(v) + r"\n(.*?)(?=^## VideoRBI |\Z)", text, re.M | re.S)
+          if not m:
+              sys.exit(f"CHANGELOG.md has no '## VideoRBI {v}' section")
+          print(m.group(1).strip())
+          print("\n**Install:** add https://edx-x11.github.io/VideoRBI/vpm.json to the VRChat Creator Companion.")
+          PY
+      - name: Zips
+        run: python3 tools/build.py zips
+      - name: Release
+        run: gh release create "v$VERSION" dist/*.zip --title "VideoRBI $VERSION" --notes-file notes.md
