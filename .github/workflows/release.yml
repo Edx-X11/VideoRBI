@@ -1,0 +1,44 @@
+# Makes a GitHub release with both package zips. Run it from Actions > Release > Run workflow after bumping the
+# versions in both package.json files and adding a "## VideoRBI <version>" section to CHANGELOG.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "VideoRBI version, e.g. 1.0.0 (must match Packages/com.edx-x11.videorbi/package.json)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        run: |
+          python3 tools/check.py
+          have=$(python3 -c "import json;print(json.load(open('Packages/com.edx-x11.videorbi/package.json'))['version'])")
+          [ "$have" = "$VERSION" ] || { echo "package.json says $have, not $VERSION"; exit 1; }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION already exists"; exit 1; fi
+      - name: Release notes from CHANGELOG.md
+        run: |
+          python3 - > notes.md <<'PY'
+          import os, re, sys
+          v = os.environ["VERSION"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## VideoRBI " + re.escape(v) + r"\n(.*?)(?=^## VideoRBI |\Z)", text, re.M | re.S)
+          if not m:
+              sys.exit(f"CHANGELOG.md has no '## VideoRBI {v}' section")
+          print(m.group(1).strip())
+          print("\n**Install:** add https://edx-x11.github.io/VideoRBI/vpm.json to the VRChat Creator Companion.")
+          PY
+      - name: Zips
+        run: python3 tools/build.py zips
+      - name: Release
+        run: gh release create "v$VERSION" dist/*.zip --title "VideoRBI $VERSION" --notes-file notes.md

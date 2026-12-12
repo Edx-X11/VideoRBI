@@ -1,0 +1,25 @@
+# Changelog
+
+## VideoRBI 1.0.0
+
+The first VideoRBI release. It starts from VideoTXL 2.6.0-beta.2 (MIT) and changes:
+
+- **New name and identity:** VideoRBI (`com.edx-x11.videorbi`), with new internal IDs so it can sit in the same
+  project as VideoTXL without clashing. Code is in the `RBI` namespace; menus are under **GameObject > VideoRBI**
+  and **Tools > VideoRBI**; the scripting define is `VIDEO_RBI`.
+- **CommonRBI replaces CommonTXL:** a new shared library written for VideoRBI (`com.edx-x11.commonrbi`), so nothing
+  from the TXL packages is needed. It provides the event system, access control, debug log and state panels,
+  player zones and the editor helpers.
+- **E_DX Rose look:** Rose control colours (the new default Rose colour profile), new Rose placeholder screens and
+  idle screen, and a new icon set.
+- **Website and Creator Companion listing** at https://edx-x11.github.io/VideoRBI/.
+- **Removed:** the legacy zone components (`CompoundZoneTrigger`, `ZoneMembership`); use a Tracked Zone Trigger for
+  the playback zone. Texelsaur's demo scenes were removed from the development project.
+
+Moving a world from VideoTXL: see the wiki's [Moving from VideoTXL](https://github.com/Edx-X11/VideoRBI/wiki/Moving-from-VideoTXL) page.
+
+## CommonRBI 1.0.0
+
+- First release: `EventBase`, `DebugEventBase`, `AccessEventBase`, `AccessControl` with handlers and user sources,
+  `DebugLog`, `DebugState`, `ZoneTrigger`, `TrackedZoneTrigger`, `UtilityRBI`, and the inspector helpers and blocks.
+- Debug Log, Debug State and Access Control are created from **GameObject > CommonRBI**, built in code with Rose colours.

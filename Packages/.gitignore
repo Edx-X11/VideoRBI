@@ -1,0 +1,6 @@
+/*/
+!com.vrchat.core.*
+
+# The packages this repo makes
+!com.edx-x11.videorbi
+!com.edx-x11.commonrbi
