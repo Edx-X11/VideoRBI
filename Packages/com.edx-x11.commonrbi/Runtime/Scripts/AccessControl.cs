@@ -4,6 +4,7 @@
 using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace RBI
 {
@@ -359,7 +360,7 @@ namespace RBI
             if (!Utilities.IsValid(source) || _RB_IndexOf(whitelistSources, source) >= 0)
                 return;
 
-            whitelistSources = (AccessControlUserSource[])UtilityRBI.ArrayAddElement(whitelistSources, source, typeof(AccessControlUserSource));
+            whitelistSources = (AccessControlUserSource[])UtilityRBI.ArrayAddElement(whitelistSources, source, typeof(UdonBehaviour));
             source._Register(AccessControlUserSource.EVENT_REVALIDATE, this, nameof(_RefreshWhitelistCheck));
             _Validate();
         }
@@ -370,7 +371,7 @@ namespace RBI
             if (index < 0)
                 return;
 
-            whitelistSources = (AccessControlUserSource[])UtilityRBI.ArrayRemoveElement(whitelistSources, index, typeof(AccessControlUserSource));
+            whitelistSources = (AccessControlUserSource[])UtilityRBI.ArrayRemoveElement(whitelistSources, index, typeof(UdonBehaviour));
             source._Unregister(AccessControlUserSource.EVENT_REVALIDATE, this, nameof(_RefreshWhitelistCheck));
             _Validate();
         }
@@ -380,7 +381,7 @@ namespace RBI
             if (!Utilities.IsValid(handler) || _RB_IndexOf(accessHandlers, handler) >= 0)
                 return;
 
-            accessHandlers = (AccessControlHandler[])UtilityRBI.ArrayAddElement(accessHandlers, handler, typeof(AccessControlHandler));
+            accessHandlers = (AccessControlHandler[])UtilityRBI.ArrayAddElement(accessHandlers, handler, typeof(UdonBehaviour));
             handler._Register(AccessControlHandler.EVENT_REVALIDATE, this, nameof(_RefreshAccessHandlerCheck));
             _Validate();
         }
