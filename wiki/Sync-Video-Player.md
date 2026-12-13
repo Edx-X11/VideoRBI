@@ -34,6 +34,20 @@ The main player. Select its root object to see these options.
 | Sync Threshold | How far out of step playback must be before it's corrected. |
 | Auto Internal AV Sync | Experimental: periodically re-lines-up sound and picture. Can stutter. |
 
+### The resync button
+
+The ⟳ button in the controls puts your copy of the video back in step with everyone else. It never sends the
+video back to the start.
+
+- **Playing fine, just out of time:** it jumps straight to the right moment, with no reload. The controls say
+  **Resynced** (or **Already in sync**).
+- **Stuck, frozen or broken:** it reloads the video and carries on from where everyone else is. The controls say
+  **Reloading video…**
+- **Livestreams** can't be jumped through, so it reloads the stream to catch up to live: **Catching up to live…**
+
+The player also corrects small drift by itself while playing, so the button is for when something's clearly off.
+On local players, resync reloads the video and carries on from the same spot.
+
 ## Security & Access Control
 
 See [[Access Control|Access-Control]]. **Default Locked** starts the player locked to whoever the access control allows.

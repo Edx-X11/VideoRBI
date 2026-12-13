@@ -703,9 +703,88 @@ namespace RBI
             RequestSerialization();
         }
 
+        // Resync: if the video is playing fine and only out of time, jump to where everyone else is.
+        // Only reload when it's actually stuck, broken or a livestream. Neither path goes back to the start:
+        // a reload resumes at the owner's current position.
+        bool _resyncProbing;
+        float _resyncProbeVideoTime;
+        const float ResyncProbeSeconds = 0.5f;
+
         public override void _Resync()
         {
             if (_usingTrace) _DebugTrace("Resync");
+            if (_resyncProbing)
+                return;
+
+            if (!_CanResyncBySeeking())
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            // Paused with the owner: nothing is moving, so just line up the paused frame.
+            if (paused)
+            {
+                _ResyncBySeeking();
+                return;
+            }
+
+            // Playing: make sure the video is actually advancing before trusting a jump.
+            _resyncProbing = true;
+            _resyncProbeVideoTime = videoMux.VideoTime;
+            lastResyncMessage = "Resyncing…";
+            SendCustomEventDelayedSeconds(nameof(_ResyncProbe), ResyncProbeSeconds);
+        }
+
+        public void _ResyncProbe()
+        {
+            _resyncProbing = false;
+            if (!_CanResyncBySeeking())
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            float advanced = videoMux.VideoTime - _resyncProbeVideoTime;
+            if (advanced < ResyncProbeSeconds * 0.4f)
+            {
+                if (_usingDebug) _DebugLog($"Resync: video only moved {advanced:N2}s in {ResyncProbeSeconds}s, reloading");
+                _ResyncByReloading();
+                return;
+            }
+
+            _ResyncBySeeking();
+        }
+
+        bool _CanResyncBySeeking()
+        {
+            return LocalPlaybackValid && seekableSource && _syncOwnerPlaying && !_waitForSync
+                && _loadedVideoNumber == _syncVideoNumber
+                && playerState == VIDEO_STATE_PLAYING && paused == _syncOwnerPaused;
+        }
+
+        void _ResyncBySeeking()
+        {
+            float duration = videoMux.VideoDuration;
+            float target = Mathf.Clamp(_GetTargetTime(0) + localOffset, 0f, duration);
+            float off = videoMux.VideoTime - target;
+            if (_usingDebug) _DebugLog($"Resync: jumping {off:N2}s to {target:N2}");
+
+            videoMux._VideoSetTime(target);
+            _ResetSyncState();
+            lastResyncMessage = Mathf.Abs(off) < 0.25f ? "Already in sync" : "Resynced";
+        }
+
+        void _ResyncByReloading()
+        {
+            bool isOwner = Networking.IsOwner(gameObject);
+            if (!LocalPlaybackValid || (!_syncOwnerPlaying && !(isOwner && playerState != VIDEO_STATE_STOPPED)))
+            {
+                lastResyncMessage = "Nothing playing to resync";
+                return;
+            }
+
+            lastResyncMessage = playerState == VIDEO_STATE_PLAYING && !seekableSource ? "Catching up to live…" : "Reloading video…";
             _ForceResync();
         }
 

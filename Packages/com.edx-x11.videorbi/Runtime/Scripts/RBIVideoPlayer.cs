@@ -87,6 +87,9 @@ namespace RBI
         public bool syncing;
         [NonSerialized]
         public VideoError lastErrorCode;
+        /// <summary>What the last resync did, for the controls to show: "Resynced", "Reloading video…" and so on.</summary>
+        [NonSerialized]
+        public string lastResyncMessage = "";
         [NonSerialized]
         public bool streamFallback;
         [NonSerialized]

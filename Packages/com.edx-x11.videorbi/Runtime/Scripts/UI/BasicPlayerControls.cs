@@ -110,6 +110,15 @@ namespace RBI
                 return;
 
             videoPlayer._Resync();
+            _ShowResyncMessage();
+            SendCustomEventDelayedSeconds(nameof(_ShowResyncMessage), 0.75f);
+        }
+
+        public void _ShowResyncMessage()
+        {
+            if (!Utilities.IsValid(videoPlayer) || videoPlayer.lastResyncMessage == null || videoPlayer.lastResyncMessage == "")
+                return;
+            _SetStatusOverride(videoPlayer.lastResyncMessage, 2.5f);
         }
 
         public void _HandleStop()

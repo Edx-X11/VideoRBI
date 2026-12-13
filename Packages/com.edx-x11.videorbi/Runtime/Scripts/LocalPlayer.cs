@@ -200,15 +200,27 @@ namespace RBI
         {
             if (_usingDebug) _DebugLog("Resync");
             if (playerState == VIDEO_STATE_STOPPED)
+            {
+                lastResyncMessage = "Nothing playing to resync";
                 return;
+            }
 
+            // Reload, but carry on from the same spot rather than the start.
+            float resumeAt = seekableSource && playerState == VIDEO_STATE_PLAYING ? videoMux.VideoTime : 0;
             _StopVideo();
+            _lastVideoPosition = resumeAt;
+            lastResyncMessage = resumeAt > 0 ? "Reloading video…" : "Reloading…";
             _PlayVideo(_GetSelectedUrl());
         }
 
         public void _UrlChanged()
         {
-            _Resync();
+            // A new URL is a new video: start it from the beginning.
+            if (playerState == VIDEO_STATE_STOPPED)
+                return;
+            _StopVideo();
+            _lastVideoPosition = 0;
+            _PlayVideo(_GetSelectedUrl());
         }
 
         public override void _ChangeUrl(VRCUrl url)

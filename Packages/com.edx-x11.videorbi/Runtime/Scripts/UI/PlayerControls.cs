@@ -461,6 +461,16 @@ namespace RBI
                 return;
 
             videoPlayer._Resync();
+            _ShowResyncMessage();
+            // A playing video is checked for half a second first, so show the outcome after that too.
+            SendCustomEventDelayedSeconds(nameof(_ShowResyncMessage), 0.75f);
+        }
+
+        public void _ShowResyncMessage()
+        {
+            if (!videoPlayer || videoPlayer.lastResyncMessage == null || videoPlayer.lastResyncMessage == "")
+                return;
+            _SetStatusOverride(videoPlayer.lastResyncMessage, 2.5f);
         }
 
         public void _HandlePlayCurrent()

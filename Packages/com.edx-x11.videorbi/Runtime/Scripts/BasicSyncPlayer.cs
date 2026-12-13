@@ -88,6 +88,13 @@ namespace RBI
         public float trackPosition;
         [NonSerialized]
         public bool locked;
+        /// <summary>What the last resync did, for the controls to show.</summary>
+        [NonSerialized]
+        public string lastResyncMessage = "";
+
+        bool _resyncProbing;
+        float _resyncProbeVideoTime;
+        const float ResyncProbeSeconds = 0.5f;
 
         // Constants
 
@@ -154,8 +161,58 @@ namespace RBI
             RequestSerialization();
         }
 
+        // Jump to the right moment if the video is playing fine; reload only if it's stuck or a livestream.
+        // A reload carries on from the current position, never from the start.
         public void _Resync()
         {
+            if (_resyncProbing)
+                return;
+
+            if (!_CanResyncBySeeking())
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            _resyncProbing = true;
+            _resyncProbeVideoTime = _currentPlayer.GetTime();
+            lastResyncMessage = "Resyncing…";
+            SendCustomEventDelayedSeconds(nameof(_ResyncProbe), ResyncProbeSeconds);
+        }
+
+        public void _ResyncProbe()
+        {
+            _resyncProbing = false;
+            if (!_CanResyncBySeeking() || _currentPlayer.GetTime() - _resyncProbeVideoTime < ResyncProbeSeconds * 0.4f)
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            float duration = _currentPlayer.GetDuration();
+            float target = Mathf.Clamp((float)Networking.GetServerTimeInSeconds() - _syncVideoStartNetworkTime, 0f, duration);
+            float off = _currentPlayer.GetTime() - target;
+            _currentPlayer.SetTime(target);
+            _lastSyncTime = Time.realtimeSinceStartup;
+            lastResyncMessage = Mathf.Abs(off) < 0.25f ? "Already in sync" : "Resynced";
+        }
+
+        bool _CanResyncBySeeking()
+        {
+            return Utilities.IsValid(_currentPlayer) && seekableSource && localPlayerState == PLAYER_STATE_PLAYING
+                && _syncOwnerPlaying && !_waitForSync && _loadedVideoNumber == _syncVideoNumber;
+        }
+
+        void _ResyncByReloading()
+        {
+            bool isOwner = Networking.IsOwner(gameObject);
+            if (!_syncOwnerPlaying && !(isOwner && localPlayerState != PLAYER_STATE_STOPPED))
+            {
+                lastResyncMessage = "Nothing playing to resync";
+                return;
+            }
+
+            lastResyncMessage = localPlayerState == PLAYER_STATE_PLAYING && !seekableSource ? "Catching up to live…" : "Reloading video…";
             _ForceResync();
         }
 
@@ -621,6 +678,8 @@ namespace RBI
                     _StartVideoLoad();
                     _videoTargetTime = startTime;
                 }
+                else
+                    _StartVideoLoad();
                 return;
             }
 
