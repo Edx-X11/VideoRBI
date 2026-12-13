@@ -1,44 +1,100 @@
-# Makes a GitHub release with both package zips. Run it from Actions > Release > Run workflow after bumping the
-# versions in both package.json files and adding a "## VideoRBI <version>" section to CHANGELOG.md.
+# Step 2 of a release, and it runs by itself. When a new VideoRBI version reaches main (usually by merging the
+# pull request from Prepare Release), this tags it v<version>, makes the GitHub release with both package zips and
+# the changelog section as notes, then publishes the website and Creator Companion listing from that tag.
+# If the version in package.json is already released, it does nothing.
+# Actions > Release > Run workflow does the same by hand, e.g. to retry after a failed run.
 name: Release
 
 on:
+  push:
+    branches: [main]
+    paths: ["Packages/com.edx-x11.videorbi/package.json"]
   workflow_dispatch:
-    inputs:
-      version:
-        description: "VideoRBI version, e.g. 1.0.0 (must match Packages/com.edx-x11.videorbi/package.json)"
-        required: true
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.publish.outputs.released }}
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Is this version new?
+        id: version
         run: |
-          python3 tools/check.py
-          have=$(python3 -c "import json;print(json.load(open('Packages/com.edx-x11.videorbi/package.json'))['version'])")
-          [ "$have" = "$VERSION" ] || { echo "package.json says $have, not $VERSION"; exit 1; }
-          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION already exists"; exit 1; fi
+          v=$(python3 -c "import json;print(json.load(open('Packages/com.edx-x11.videorbi/package.json'))['version'])")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "v$v" >/dev/null; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "VideoRBI $v is already released; nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check
+        if: steps.version.outputs.new == 'true'
+        run: python3 tools/check.py
       - name: Release notes from CHANGELOG.md
+        if: steps.version.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           python3 - > notes.md <<'PY'
-          import os, re, sys
+          import json, os, re, subprocess, sys
           v = os.environ["VERSION"]
           text = open("CHANGELOG.md", encoding="utf-8").read()
-          m = re.search(r"^## VideoRBI " + re.escape(v) + r"\n(.*?)(?=^## VideoRBI |\Z)", text, re.M | re.S)
-          if not m:
+          def section(title):
+              m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+              return m.group(1).strip() if m else None
+          notes = section(f"VideoRBI {v}")
+          if not notes:
               sys.exit(f"CHANGELOG.md has no '## VideoRBI {v}' section")
-          print(m.group(1).strip())
-          print("\n**Install:** add https://edx-x11.github.io/VideoRBI/vpm.json to the VRChat Creator Companion.")
+          print(notes)
+          # CommonRBI's notes too, when its version changed since the last release
+          c = json.load(open("Packages/com.edx-x11.commonrbi/package.json"))["version"]
+          tags = subprocess.run(["git", "tag", "-l", "v*", "--sort=-v:refname"], capture_output=True, text=True).stdout.split()
+          before = None
+          if tags:
+              shown = subprocess.run(["git", "show", f"{tags[0]}:Packages/com.edx-x11.commonrbi/package.json"],
+                                     capture_output=True, text=True)
+              before = json.loads(shown.stdout)["version"] if shown.returncode == 0 else None
+          if c != before and section(f"CommonRBI {c}"):
+              print(f"\n### CommonRBI {c}\n\n{section(f'CommonRBI {c}')}")
+          print("\n**Install:** add https://edx-x11.github.io/VideoRBI/vpm.json to the VRChat Creator Companion, "
+                "or update VideoRBI and CommonRBI in Manage Project.")
           PY
+          cat notes.md
       - name: Zips
+        if: steps.version.outputs.new == 'true'
         run: python3 tools/build.py zips
       - name: Release
-        run: gh release create "v$VERSION" dist/*.zip --title "VideoRBI $VERSION" --notes-file notes.md
+        id: publish
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          NEW: ${{ steps.version.outputs.new }}
+        run: |
+          if [ "$NEW" != "true" ]; then echo "released=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          gh release create "v$VERSION" dist/*.zip --target "$GITHUB_SHA" \
+            --title "VideoRBI $VERSION" --notes-file notes.md
+          echo "released=true" >> "$GITHUB_OUTPUT"
+          echo "Released VideoRBI $VERSION: https://github.com/${GITHUB_REPOSITORY}/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  # A release made by a workflow doesn't start other workflows, so publish the site from here.
+  website:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

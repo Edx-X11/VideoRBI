@@ -1,11 +1,13 @@
-# Publishes the website and the VRChat Creator Companion listing (vpm.json + package zips) to GitHub Pages
-# whenever main changes.
+# Publishes the website and the VRChat Creator Companion listing (vpm.json + package zips) to GitHub Pages.
+# The packages always come from the latest release tag, so changes on main only reach the Creator Companion when
+# they're released. Website changes go live on push; the Release workflow also runs this after each release.
 name: Website
 
 on:
   push:
     branches: [main]
-    paths: ["Website/**", "Packages/com.edx-x11.*/**", "tools/build.py", ".github/workflows/pages.yml"]
+    paths: ["Website/**", "tools/build.py", ".github/workflows/pages.yml"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -22,6 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Use the packages from the latest release
+        run: |
+          tag=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          if [ -z "$tag" ]; then
+            echo "No release yet: the listing uses the packages on main."
+          else
+            echo "Listing the packages from $tag."
+            rm -rf Packages/com.edx-x11.videorbi Packages/com.edx-x11.commonrbi
+            git checkout "$tag" -- Packages/com.edx-x11.videorbi Packages/com.edx-x11.commonrbi
+          fi
       - name: Build
         run: python3 tools/build.py site
       - uses: actions/upload-pages-artifact@v3

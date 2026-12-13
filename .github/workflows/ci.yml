@@ -14,6 +14,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Version is written the same everywhere
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, sys
+          v = json.load(open("Packages/com.edx-x11.videorbi/package.json"))["version"]
+          panel = open("Packages/com.edx-x11.videorbi/Runtime/Prefabs/UI/Options Panel.prefab", encoding="utf-8").read()
+          labels = re.findall(r"m_Text: VideoRBI (\S+)", panel)
+          problems = []
+          if labels != [v]:
+              problems.append(f"Options panel label says {labels}, package.json says {v} (tools/bump.py sets both)")
+          released = subprocess.run(["git", "ls-remote", "--exit-code", "--tags", "origin", f"v{v}"],
+                                    capture_output=True).returncode == 0
+          if not released and f"## VideoRBI {v}\n" not in open("CHANGELOG.md", encoding="utf-8").read():
+              problems.append(f"{v} isn't released yet, so CHANGELOG.md needs a '## VideoRBI {v}' section for its notes")
+          print(f"VideoRBI {v}: {'already released' if released else 'will be released when this reaches main'}")
+          sys.exit("\n".join(problems) or None)
+          PY
       - name: Check the packages
         run: python3 tools/check.py
       - name: Build the site and VCC listing
