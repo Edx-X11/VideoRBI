@@ -10,27 +10,47 @@ using VRC.SDKBase;
 namespace RBI
 {
     /// <summary>
-    /// Shows a headline (an event or DJ name) and the title of what's playing, under a stage screen.
-    /// Local only: every viewer works out the same text from the synced player.
+    /// Shows a headline (an event, group or DJ name) and what's playing, under a stage screen.
+    /// Whoever can control the video player can type an event name on the banner; everyone sees it,
+    /// including people who join later. The title is worked out locally from the synced player.
     /// </summary>
-    [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+    /// <remarks>
+    /// VRChat doesn't let worlds read an instance's group, so the group or event name has to be typed in.
+    /// </remarks>
+    [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     public class NowPlayingBanner : UdonSharpBehaviour
     {
         public RBIVideoPlayer videoPlayer;
 
-        [Tooltip("Shown above the title, such as the event or DJ name. Leave empty to show only the title.")]
+        [Tooltip("Shown above the title until someone types an event name in the world. Leave empty to show only the title.")]
         public string headline = "";
         [Tooltip("Shown in place of a title when nothing is playing.")]
         public string idleText = "Nothing playing yet";
 
+        [Tooltip("Let whoever can control the video player type an event or group name on the banner. " +
+            "Everyone sees it, including people who join later. Uses the player's lock and Access Control.")]
+        public bool allowEventName = true;
+        [Tooltip("Show who made or uploaded the video after its title, when that's known.")]
+        public bool showAuthor = true;
+
         public Text headlineText;
         public Text titleText;
+        [Tooltip("The box people type the event name into. Optional: without it the headline above is used.")]
+        public InputField eventNameInput;
+
+        const int MaxEventNameLength = 60;
+        const int MaxTitleLength = 90;
+
+        [UdonSynced] string syncEventName = "";
+        // The last event name from someone allowed to set it. A change from anyone else is ignored.
+        string _eventName = "";
 
         bool _registered;
 
         void Start()
         {
             _RegisterListeners();
+            _UpdateInput();
             _Refresh();
         }
 
@@ -49,19 +69,102 @@ namespace RBI
                 resolver._Register(UrlInfoResolver.EVENT_URL_INFO, this, nameof(_Refresh));
         }
 
-        /// <summary>Change the headline at run time, for example from a stage button.</summary>
+        /// <summary>Change the default headline at run time, for example from a stage button. Local only.</summary>
         public void _SetHeadline(string text)
         {
             headline = text;
             _Refresh();
         }
 
+        // ---- Event name, typed on the banner ----
+
+        /// <summary>Called by the event name box when someone finishes typing. An empty box clears the name.</summary>
+        public void _SubmitEventName()
+        {
+            if (!Utilities.IsValid(eventNameInput))
+                return;
+
+            if (!allowEventName || !_LocalCanEdit())
+            {
+                // Not allowed: put back what everyone else sees
+                _UpdateInput();
+                return;
+            }
+
+            string name = _Clean(eventNameInput.text);
+            eventNameInput.text = name;
+            if (name == _eventName)
+                return;
+
+            if (!Networking.IsOwner(gameObject))
+                Networking.SetOwner(Networking.LocalPlayer, gameObject);
+
+            syncEventName = name;
+            _eventName = name;
+            RequestSerialization();
+            _Refresh();
+        }
+
+        public override void OnDeserialization()
+        {
+            // Every viewer checks the change came from someone allowed to make it, so a modified client
+            // can't put its own text on the banner.
+            if (allowEventName && _PlayerCanEdit(Networking.GetOwner(gameObject)))
+                _eventName = _Clean(syncEventName);
+
+            _UpdateInput();
+            _Refresh();
+        }
+
+        bool _LocalCanEdit()
+        {
+            return Utilities.IsValid(videoPlayer) && videoPlayer._CanTakeControl();
+        }
+
+        // The same rule the player uses: anyone while it's unlocked; otherwise its Access Control,
+        // or the instance owner and master when it has none.
+        bool _PlayerCanEdit(VRCPlayerApi player)
+        {
+            if (!Utilities.IsValid(videoPlayer) || !Utilities.IsValid(player))
+                return false;
+            if (!videoPlayer.locked)
+                return true;
+
+            AccessControl acl = videoPlayer.AccessControl;
+            if (Utilities.IsValid(acl))
+                return acl._HasAccess(player);
+            return player.isMaster || player.isInstanceOwner;
+        }
+
+        void _UpdateInput()
+        {
+            if (Utilities.IsValid(eventNameInput))
+            {
+                eventNameInput.gameObject.SetActive(allowEventName);
+                eventNameInput.text = _eventName;
+            }
+        }
+
+        // One plain line: no rich text tags, no line breaks, not too long.
+        string _Clean(string text)
+        {
+            if (text == null)
+                return "";
+            text = text.Replace("\n", " ").Replace("\r", " ").Replace("<", "").Replace(">", "").Trim();
+            if (text.Length > MaxEventNameLength)
+                text = text.Substring(0, MaxEventNameLength).Trim();
+            return text;
+        }
+
+        // ---- What's shown ----
+
         public void _Refresh()
         {
             if (Utilities.IsValid(headlineText))
             {
-                headlineText.text = headline;
-                headlineText.gameObject.SetActive(headline != null && headline != "");
+                string shown = _eventName != "" ? _eventName : headline;
+                headlineText.text = shown;
+                headlineText.gameObject.SetActive(shown != null && shown != "");
             }
 
             if (!Utilities.IsValid(titleText))
@@ -77,7 +180,7 @@ namespace RBI
             titleText.text = _TitleFor(videoPlayer.currentUrl.Get());
         }
 
-        // The title when the URL Info Resolver knows it, otherwise the link's site.
+        // The video's title (and who made it) when the URL Info Resolver knows it, otherwise the link's site.
         string _TitleFor(string url)
         {
             if (url == null || url == "")
@@ -91,7 +194,12 @@ namespace RBI
                 {
                     string title = resolver._GetTitle(info);
                     if (title != null && title != "")
-                        return title.Length > 70 ? title.Substring(0, 67) + "..." : title;
+                    {
+                        string author = showAuthor ? resolver._GetAuthor(info) : "";
+                        if (author != null && author != "" && !title.Contains(author))
+                            title = title + " - " + author;
+                        return title.Length > MaxTitleLength ? title.Substring(0, MaxTitleLength - 3) + "..." : title;
+                    }
                 }
             }
 

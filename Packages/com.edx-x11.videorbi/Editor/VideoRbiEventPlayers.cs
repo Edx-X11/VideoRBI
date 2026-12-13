@@ -3,8 +3,11 @@
 
 using UdonSharpEditor;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.UI;
+using VRC.SDK3.Components;
+using VRC.Udon;
 
 namespace RBI
 {
@@ -23,6 +26,7 @@ namespace RBI
         static readonly Color Petal1 = new Color(0xb9 / 255f, 0xa0 / 255f, 0xa7 / 255f);
         static readonly Color Petal2 = new Color(0xf1 / 255f, 0xdf / 255f, 0xe3 / 255f);
         static readonly Color Bloom0 = new Color(0xc4 / 255f, 0x6b / 255f, 0x78 / 255f);
+        static readonly Color Night3 = new Color(0x33 / 255f, 0x1a / 255f, 0x26 / 255f, 0.95f);
 
         [MenuItem("VideoRBI/Add Event Player/Club Wall", false, 30)]
         public static void MenuClubWall() => AddClubWall();
@@ -360,12 +364,13 @@ namespace RBI
             accent.color = Bloom0;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Text headline = AddChild<Text>(banner, "Headline", new Vector2(0f, 0.55f), new Vector2(1f, 1f), new Vector2(40f, 0f), new Vector2(-40f, -10f));
+            // The headline shares its row with the event name box on the right
+            Text headline = AddChild<Text>(banner, "Headline", new Vector2(0f, 0.55f), new Vector2(0.6f, 1f), new Vector2(40f, 0f), new Vector2(-20f, -10f));
             headline.font = font;
             headline.fontSize = 44;
             headline.color = Petal1;
             headline.alignment = TextAnchor.LowerLeft;
-            headline.text = "Your event";
+            headline.text = "";
             Text title = AddChild<Text>(banner, "Title", new Vector2(0f, 0f), new Vector2(1f, 0.6f), new Vector2(40f, 10f), new Vector2(-40f, 0f));
             title.font = font;
             title.fontSize = 64;
@@ -378,11 +383,95 @@ namespace RBI
             if (script)
             {
                 script.videoPlayer = p.player;
-                script.headline = "Your event";
+                script.headline = "";
                 script.headlineText = headline;
                 script.titleText = title;
                 EditorUtility.SetDirty(script);
+                AddEventNameBox(banner, script);
             }
+        }
+
+        [MenuItem("VideoRBI/Add Event Name Box to Banners", false, 33)]
+        static void AddEventNameBoxToBanners()
+        {
+            int added = 0;
+            foreach (NowPlayingBanner banner in Object.FindObjectsByType<NowPlayingBanner>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (banner.eventNameInput || EditorUtility.IsPersistent(banner))
+                    continue;
+                Undo.SetCurrentGroupName("Add Event Name Box");
+                if (banner.headlineText)
+                {
+                    // Make room on the headline row
+                    RectTransform head = banner.headlineText.rectTransform;
+                    Undo.RecordObject(head, "Add Event Name Box");
+                    head.anchorMax = new Vector2(Mathf.Min(head.anchorMax.x, 0.6f), head.anchorMax.y);
+                    head.offsetMax = new Vector2(-20f, head.offsetMax.y);
+                }
+                AddEventNameBox(banner.gameObject, banner);
+                added++;
+            }
+            EditorUtility.DisplayDialog("VideoRBI", added == 0
+                ? "There are no Now Playing Banners without an event name box in this scene."
+                : $"Added an event name box to {added} banner{(added == 1 ? "" : "s")}. Whoever can control the video player can now type the event or group name on it in VRChat.", "OK");
+        }
+
+        /// <summary>
+        /// A box on the banner's top right where whoever can control the player types the event or group name.
+        /// VRChat doesn't tell worlds which group an instance belongs to, so it has to be typed in.
+        /// </summary>
+        static void AddEventNameBox(GameObject banner, NowPlayingBanner script)
+        {
+            // VRChat needs these to let people point at and click a world-space canvas
+            if (!banner.GetComponent<GraphicRaycaster>())
+                Undo.AddComponent<GraphicRaycaster>(banner);
+            if (!banner.GetComponent<VRCUiShape>())
+                Undo.AddComponent<VRCUiShape>(banner);
+            RectTransform rect = banner.GetComponent<RectTransform>();
+            BoxCollider box = banner.GetComponent<BoxCollider>();
+            if (!box)
+                box = Undo.AddComponent<BoxCollider>(banner);
+            box.isTrigger = true;
+            box.size = new Vector3(rect.sizeDelta.x, rect.sizeDelta.y, 1f);
+
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Image field = AddChild<Image>(banner, "Event Name Box", new Vector2(0.6f, 0.58f), new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(-30f, -16f));
+            field.color = Night3;
+            field.raycastTarget = true;
+            Undo.RegisterCreatedObjectUndo(field.gameObject, "Add Event Name Box");
+
+            Text text = AddChild<Text>(field.gameObject, "Text", Vector2.zero, Vector2.one, new Vector2(18f, 4f), new Vector2(-18f, -4f));
+            text.font = font;
+            text.fontSize = 36;
+            text.color = Petal2;
+            text.alignment = TextAnchor.MiddleLeft;
+            text.supportRichText = false;
+            Text placeholder = AddChild<Text>(field.gameObject, "Placeholder", Vector2.zero, Vector2.one, new Vector2(18f, 4f), new Vector2(-18f, -4f));
+            placeholder.font = font;
+            placeholder.fontSize = 32;
+            placeholder.fontStyle = FontStyle.Italic;
+            placeholder.color = Petal1;
+            placeholder.alignment = TextAnchor.MiddleLeft;
+            placeholder.text = "Type your event or group name";
+
+            InputField input = Undo.AddComponent<InputField>(field.gameObject);
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.characterLimit = 60;
+            input.lineType = InputField.LineType.SingleLine;
+            input.targetGraphic = field;
+            Navigation nav = input.navigation;
+            nav.mode = Navigation.Mode.None;
+            input.navigation = nav;
+
+            UdonBehaviour behaviour = UdonSharpEditorUtility.GetBackingUdonBehaviour(script);
+            if (behaviour)
+                UnityEventTools.AddStringPersistentListener(input.onEndEdit, behaviour.SendCustomEvent, nameof(NowPlayingBanner._SubmitEventName));
+
+            Undo.RecordObject(script, "Add Event Name Box");
+            script.eventNameInput = input;
+            Record(script);
+            Record(input);
         }
 
         static T AddChild<T>(GameObject parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax) where T : Graphic

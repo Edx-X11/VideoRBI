@@ -1,5 +1,19 @@
 # Changelog
 
+## VideoRBI 1.2.0-Haar
+
+> Your night, your name in lights
+
+**New**
+
+- **Event or group name on the Now Playing Banner:** whoever can control the video player types an event or group
+  name into a box on the banner, and everyone sees it, including people who join later. It follows the player's lock
+  and Access Control, and every viewer checks the change came from someone allowed to make it. (VRChat doesn't let
+  worlds read an instance's group, so it can't fill in by itself.) Event players get the box automatically; for
+  banners you already have, use **VideoRBI > Add Event Name Box to Banners**.
+- **The banner shows who made the video** after its title when that's known (**Show Author**, on by default).
+- New banners no longer start with the "Your event" placeholder.
+
 ## VideoRBI 1.1.0-Smirr
 
 > Smarter resync, event screens, and a few gremlins sent packing
