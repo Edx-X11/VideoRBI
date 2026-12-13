@@ -24,6 +24,7 @@ namespace RBI
         Unknown,
         NoAVProInEditor,
         RetryEndStream,
+        StreamInEditor,     // Unity Play mode was given a livestream / HLS link (set by Editor/EditorUrlResolver.cs)
     }
 
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
