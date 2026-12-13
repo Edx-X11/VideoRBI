@@ -286,6 +286,7 @@ namespace RBI
             _InitVRSL();
 
 #if COMPILER_UDONSHARP
+            _FitScreenLists();
             _SetupMeshMaterials();
             _InitTextureOverrides();
 #endif
@@ -1450,6 +1451,46 @@ namespace RBI
         int[] _originalMatFit;
         float[] _originalMatAspectRatio;
 
+        // Each screen list has companion lists (material slots, property maps, render-out options) that must be at least
+        // as long. The inspector keeps them in step, but a scene edited another way can end up with one shorter, which
+        // used to crash the screen manager in VRChat (and leave every screen on the logo). Grow the companion lists to
+        // match; new entries get the same defaults the inspector gives them.
+        void _FitScreenLists()
+        {
+            screenMesh = (MeshRenderer[])UtilityRBI.ArrayAtLeast(screenMesh, 0, typeof(MeshRenderer));
+            materialUpdateList = (Material[])UtilityRBI.ArrayAtLeast(materialUpdateList, 0, typeof(Material));
+            propMeshList = (MeshRenderer[])UtilityRBI.ArrayAtLeast(propMeshList, 0, typeof(MeshRenderer));
+            renderOutCrt = (CustomRenderTexture[])UtilityRBI.ArrayAtLeast(renderOutCrt, 0, typeof(CustomRenderTexture));
+
+            int meshes = screenMesh.Length;
+            int mats = materialUpdateList.Length;
+            int props = propMeshList.Length;
+            int crts = renderOutCrt.Length;
+
+            if (_ListShort(screenMaterialIndex, meshes) || _ListShort(materialPropertyList, mats) || _ListShort(propPropertyList, props)
+                || _ListShort(propMaterialOverrideList, props) || _ListShort(propMaterialIndexList, props) || _ListShort(renderOutMatProps, crts))
+                Debug.LogWarning($"[VideoRBI] Screen Manager on {gameObject.name}: some screen settings lists were shorter than their screen lists. Fixed for this session; select the Screen Manager in Unity and save the scene to keep the fix.");
+
+            screenMaterialIndex = (int[])UtilityRBI.ArrayAtLeast(screenMaterialIndex, meshes, typeof(int));
+            materialPropertyList = (ScreenPropertyMap[])UtilityRBI.ArrayAtLeast(materialPropertyList, mats, typeof(UdonBehaviour));
+            propPropertyList = (ScreenPropertyMap[])UtilityRBI.ArrayAtLeast(propPropertyList, props, typeof(UdonBehaviour));
+            propMaterialOverrideList = (int[])UtilityRBI.ArrayAtLeast(propMaterialOverrideList, props, typeof(int));
+            propMaterialIndexList = (int[])UtilityRBI.ArrayAtLeast(propMaterialIndexList, props, typeof(int));
+            renderOutMatProps = (ScreenPropertyMap[])UtilityRBI.ArrayAtLeast(renderOutMatProps, crts, typeof(UdonBehaviour));
+            renderOutSize = (Vector2Int[])UtilityRBI.ArrayAtLeast(renderOutSize, crts, typeof(Vector2Int));
+            renderOutTargetAspect = (float[])UtilityRBI.ArrayAtLeast(renderOutTargetAspect, crts, typeof(float));
+            renderOutResize = (bool[])UtilityRBI.ArrayAtLeast(renderOutResize, crts, typeof(bool));
+            renderOutExpandSize = (bool[])UtilityRBI.ArrayAtLeast(renderOutExpandSize, crts, typeof(bool));
+            renderOutGlobalTex = (bool[])UtilityRBI.ArrayAtLeast(renderOutGlobalTex, crts, typeof(bool));
+            renderOutDoubleBufferAVPro = (bool[])UtilityRBI.ArrayAtLeast(renderOutDoubleBufferAVPro, crts, typeof(bool));
+            renderOutDoubleBufferUnity = (bool[])UtilityRBI.ArrayAtLeast(renderOutDoubleBufferUnity, crts, typeof(bool));
+        }
+
+        bool _ListShort(Array list, int length)
+        {
+            return length > 0 && (!Utilities.IsValid(list) || list.Length < length);
+        }
+
         void _SetupSharedMaterials()
         {
             materialCount = materialUpdateList.Length;
@@ -1599,7 +1640,7 @@ namespace RBI
             {
                 MeshRenderer renderer = propMeshList[i];
                 string texName = shaderPropMainTexList[baseIndexProp + i];
-                if (renderer == null || name == null || name.Length == 0)
+                if (renderer == null || texName == null || texName.Length == 0)
                     continue;
 
                 bool useMatIndex = propMaterialOverrideList[i] == 1;

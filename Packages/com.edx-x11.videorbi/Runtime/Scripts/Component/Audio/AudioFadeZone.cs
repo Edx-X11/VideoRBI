@@ -83,6 +83,11 @@ namespace RBI
         {
             hasAudioSource = Utilities.IsValid(audioSource);
 
+            // The radius lists line up with the locations; make sure neither is shorter (reading past the end halts the zone)
+            audioSourceLocations = (Transform[])UtilityRBI.ArrayAtLeast(audioSourceLocations, 0, typeof(Transform));
+            innerRadius = (float[])UtilityRBI.ArrayAtLeast(innerRadius, audioSourceLocations.Length, typeof(float));
+            outerRadius = (float[])UtilityRBI.ArrayAtLeast(outerRadius, audioSourceLocations.Length, typeof(float));
+
             if (!innerZone || !outerZone || audioSourceLocations.Length > 0)
                 legacyCollider = false;
 
@@ -285,6 +290,8 @@ namespace RBI
                             calcVolume = Mathf.Max(calcVolume, upperBound);
                         else if (dist > outerRadius[i])
                             calcVolume = Mathf.Max(calcVolume, lowerBound);
+                        else if (outerRadius[i] <= innerRadius[i])
+                            calcVolume = Mathf.Max(calcVolume, upperBound);
                         else
                         {
                             float factor = (dist - innerRadius[i]) / (outerRadius[i] - innerRadius[i]);

@@ -461,6 +461,16 @@ namespace RBI
                 return;
 
             videoPlayer._Resync();
+            _ShowResyncMessage();
+            // A playing video is checked for half a second first, so show the outcome after that too.
+            SendCustomEventDelayedSeconds(nameof(_ShowResyncMessage), 0.75f);
+        }
+
+        public void _ShowResyncMessage()
+        {
+            if (!videoPlayer || videoPlayer.lastResyncMessage == null || videoPlayer.lastResyncMessage == "")
+                return;
+            _SetStatusOverride(videoPlayer.lastResyncMessage, 2.5f);
         }
 
         public void _HandlePlayCurrent()
@@ -944,6 +954,8 @@ namespace RBI
                         VideoUrlSource source = videoPlayer.currentUrlSource;
                         if (source && source.SupportsRetry && source.RetryCount > 0)
                             loadStr = $"Loading... (retry {source.RetryCount} of {source.MaxRetryCount})";
+                        else if (videoPlayer.retryCount > 0 && videoPlayer.maxRetries > 0)
+                            loadStr = $"Loading... (retry {videoPlayer.retryCount} of {videoPlayer.maxRetries})";
 
                         SetPlaceholderText(videoPlayer.HoldVideos && videoPlayer._videoReady ? "Ready" : loadStr);
                         if (urlInput)
@@ -957,7 +969,11 @@ namespace RBI
                     _SetIconColor(resyncIcon, normalColor);
                     _SetIconColor(pauseIcon, disabledColor);
 
-                    if (!loadActive)
+                    if (!loadActive && videoPlayer.blockedSite)
+                        SetPlaceholderText("This site isn't allowed here");
+                    else if (!loadActive && videoPlayer.gaveUp)
+                        SetPlaceholderText("Couldn't play this link");
+                    else if (!loadActive)
                     {
                         VideoManager manager = videoPlayer.VideoManager;
                         switch (manager.LastErrorClass)
@@ -987,7 +1003,10 @@ namespace RBI
                                 switch (manager.LastErrorRBI)
                                 {
                                     case VideoErrorRBI.NoAVProInEditor:
-                                        SetPlaceholderText("AVPro (stream) not supported in simulator");
+                                        SetPlaceholderText("Streams play in VRChat only: use Build & Test");
+                                        break;
+                                    case VideoErrorRBI.StreamInEditor:
+                                        SetPlaceholderText("Livestreams play in VRChat only: use Build & Test");
                                         break;
                                     case VideoErrorRBI.Unknown:
                                         SetPlaceholderText("Unknown error (RBI)");

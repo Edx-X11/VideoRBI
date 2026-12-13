@@ -200,15 +200,29 @@ namespace RBI
         {
             if (_usingDebug) _DebugLog("Resync");
             if (playerState == VIDEO_STATE_STOPPED)
+            {
+                lastResyncMessage = "Nothing playing to resync";
                 return;
+            }
 
+            _ResetRetries();
+            // Reload, but carry on from the same spot rather than the start.
+            float resumeAt = seekableSource && playerState == VIDEO_STATE_PLAYING ? videoMux.VideoTime : 0;
             _StopVideo();
+            _lastVideoPosition = resumeAt;
+            lastResyncMessage = resumeAt > 0 ? "Reloading video…" : "Reloading…";
             _PlayVideo(_GetSelectedUrl());
         }
 
         public void _UrlChanged()
         {
-            _Resync();
+            // A new URL is a new video: start it from the beginning, with a fresh set of retries.
+            _ResetRetries();
+            if (playerState == VIDEO_STATE_STOPPED)
+                return;
+            _StopVideo();
+            _lastVideoPosition = 0;
+            _PlayVideo(_GetSelectedUrl());
         }
 
         public override void _ChangeUrl(VRCUrl url)
@@ -271,6 +285,15 @@ namespace RBI
                 resolvedUrl = urlRemapper._Remap(url);
                 if (Utilities.IsValid(resolvedUrl) && resolvedUrl.Get() != url.Get())
                     if (_usingDebug) _DebugLog($"Remapped URL: {url}");
+            }
+
+            // Trusted Sites Only: refuse links from other sites before anything connects to them.
+            blockedSite = !_IsSiteAllowed(resolvedUrl);
+            if (blockedSite)
+            {
+                if (_usingDebug) _DebugLog($"Blocked: {URLUtil.GetHost(resolvedUrl.Get())} isn't on the trusted list");
+                _UpdatePlayerStateError(VideoError.AccessDenied);
+                return;
             }
 
             videoMux._VideoLoadURL(resolvedUrl);
@@ -343,6 +366,7 @@ namespace RBI
         public void _OnVideoStart()
         {
             if (_usingDebug) _DebugLog("Video start");
+            _ResetRetries();
 
             if (_hasSustainZone && !_inSustainZone)
             {
@@ -397,9 +421,12 @@ namespace RBI
             if (_usingDebug) _DebugLog("Video stream failed: " + url);
             if (_usingDebug) _DebugLog("Error code: " + code);
 
+            if (retryOnError && !_AllowRetry(url) && _usingDebug)
+                _DebugLog($"Giving up on this link after {retryCount} retries");
+
             _UpdatePlayerStateError(videoError);
 
-            if (retryOnError)
+            if (retryOnError && !gaveUp)
                 _PlayVideoAfter(url, retryTimeout);
         }
 

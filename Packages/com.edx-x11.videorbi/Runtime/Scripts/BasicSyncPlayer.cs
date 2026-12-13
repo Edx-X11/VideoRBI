@@ -26,6 +26,19 @@ namespace RBI
 
         public bool retryOnError = true;
 
+        [Tooltip("How many times to retry a link that won't play before giving up and showing the error. " +
+            "Livestream links (Twitch, VRCDN, rtmp, rtsp, .m3u8) keep waiting for the stream to come up. 0 keeps retrying forever.")]
+        public int maxRetries = 3;
+        [NonSerialized] public int retryCount;
+        [NonSerialized] public bool gaveUp;
+
+        [Tooltip("Only play links from sites on VRChat's trusted list plus the extra sites below. " +
+            "Stops anyone using the player to grab viewers' IP addresses with their own server. Off by default.")]
+        public bool trustedSitesOnly = false;
+        [Tooltip("Extra sites allowed when Trusted Sites Only is on. \"example.com\" also covers its subdomains.")]
+        public string[] extraAllowedSites = new string[0];
+        [NonSerialized] public bool blockedSite;
+
         [Tooltip("Write out video player events to VRChat log")]
         public bool debugLogging = true;
 
@@ -88,6 +101,13 @@ namespace RBI
         public float trackPosition;
         [NonSerialized]
         public bool locked;
+        /// <summary>What the last resync did, for the controls to show.</summary>
+        [NonSerialized]
+        public string lastResyncMessage = "";
+
+        bool _resyncProbing;
+        float _resyncProbeVideoTime;
+        const float ResyncProbeSeconds = 0.5f;
 
         // Constants
 
@@ -154,8 +174,72 @@ namespace RBI
             RequestSerialization();
         }
 
+        // Jump to the right moment if the video is playing fine; reload only if it's stuck or a livestream.
+        // A reload carries on from the current position, never from the start.
         public void _Resync()
         {
+            if (_resyncProbing)
+                return;
+            _ResetRetries();
+
+            if (!_CanResyncBySeeking())
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            _resyncProbing = true;
+            _resyncProbeVideoTime = _currentPlayer.GetTime();
+            lastResyncMessage = "Resyncing…";
+            SendCustomEventDelayedSeconds(nameof(_ResyncProbe), ResyncProbeSeconds);
+        }
+
+        public void _ResyncProbe()
+        {
+            _resyncProbing = false;
+            if (!_CanResyncBySeeking() || _currentPlayer.GetTime() - _resyncProbeVideoTime < ResyncProbeSeconds * 0.4f)
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            float duration = _currentPlayer.GetDuration();
+            if (duration <= 0 || float.IsInfinity(duration) || float.IsNaN(duration))
+            {
+                // No usable length yet: a jump would go to the start, so reload instead
+                _ResyncByReloading();
+                return;
+            }
+            float target = Mathf.Clamp((float)Networking.GetServerTimeInSeconds() - _syncVideoStartNetworkTime, 0f, duration);
+            float off = _currentPlayer.GetTime() - target;
+
+            // In the last couple of seconds AVPro can trip over a seek; the video is about to end anyway.
+            if (duration - target < 2 || duration - _currentPlayer.GetTime() < 2)
+            {
+                lastResyncMessage = "Already in sync";
+                return;
+            }
+            _currentPlayer.SetTime(target);
+            _lastSyncTime = Time.realtimeSinceStartup;
+            lastResyncMessage = Mathf.Abs(off) < 0.25f ? "Already in sync" : "Resynced";
+        }
+
+        bool _CanResyncBySeeking()
+        {
+            return Utilities.IsValid(_currentPlayer) && seekableSource && localPlayerState == PLAYER_STATE_PLAYING
+                && _syncOwnerPlaying && !_waitForSync && _loadedVideoNumber == _syncVideoNumber;
+        }
+
+        void _ResyncByReloading()
+        {
+            bool isOwner = Networking.IsOwner(gameObject);
+            if (!_syncOwnerPlaying && !(isOwner && localPlayerState != PLAYER_STATE_STOPPED))
+            {
+                lastResyncMessage = "Nothing playing to resync";
+                return;
+            }
+
+            lastResyncMessage = localPlayerState == PLAYER_STATE_PLAYING && !seekableSource ? "Catching up to live…" : "Reloading video…";
             _ForceResync();
         }
 
@@ -229,6 +313,7 @@ namespace RBI
             _syncUrl = url;
             _syncVideoNumber += isOwner ? 1 : 2;
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
             _syncOwnerPlaying = false;
 
             _syncVideoStartNetworkTime = float.MaxValue;
@@ -258,12 +343,17 @@ namespace RBI
                 for (int i = 0; i < length; i++)
                 {
                     int index = (_syncPlaylistIndex + i + 1) % length;
-                    VRCUrl url = _syncPlaylist[i];
+                    VRCUrl url = _syncPlaylist[index];
                     if (Utilities.IsValid(url) && url.ToString() != "")
                     {
-                        _syncPlaylistIndex = index;
-                        RequestSerialization();
+                        // Only the owner (or someone allowed to take over) may move the playlist on
+                        bool isOwner = Networking.IsOwner(gameObject);
+                        if (!isOwner && !_CanTakeControl())
+                            return;
+                        if (!isOwner)
+                            Networking.SetOwner(Networking.LocalPlayer, gameObject);
 
+                        _syncPlaylistIndex = index;
                         _PlayVideo(url);
                         return;
                     }
@@ -335,6 +425,16 @@ namespace RBI
             if (_syncUrl == null || _syncUrl.Get() == "")
                 return;
 
+            // Trusted Sites Only: refuse links from other sites before anything connects to them.
+            blockedSite = trustedSitesOnly && !URLUtil.IsTrustedSite(_syncUrl.Get(), extraAllowedSites);
+            if (blockedSite)
+            {
+                DebugLog("Blocked: " + URLUtil.GetHost(_syncUrl.Get()) + " isn't on the trusted list");
+                localPlayerState = PLAYER_STATE_ERROR;
+                localLastErrorCode = VideoError.AccessDenied;
+                return;
+            }
+
             DebugLog("Start video load " + _syncUrl);
             localPlayerState = PLAYER_STATE_LOADING;
 
@@ -402,6 +502,7 @@ namespace RBI
                 return;
 
             DebugLog("Video start");
+            _ResetRetries();
 
             if (Networking.IsOwner(gameObject))
             {
@@ -480,11 +581,18 @@ namespace RBI
             localPlayerState = PLAYER_STATE_ERROR;
             localLastErrorCode = videoError;
 
+            // A few tries, then stay on the error. Livestreams keep waiting for the stream to come up.
+            bool allowRetry = retryOnError && _AllowRetry();
+
             if (Networking.IsOwner(gameObject))
             {
-                if (retryOnError)
+                if (allowRetry)
                 {
                     _StartVideoLoadDelay(retryTimeout);
+                }
+                else if (gaveUp)
+                {
+                    // Stay on the error screen until someone loads something else or presses sync.
                 }
                 else
                 {
@@ -494,10 +602,30 @@ namespace RBI
                     RequestSerialization();
                 }
             }
-            else
+            else if (allowRetry)
             {
                 _StartVideoLoadDelay(retryTimeout);
             }
+        }
+
+        bool _AllowRetry()
+        {
+            string urlStr = Utilities.IsValid(_syncUrl) ? _syncUrl.Get() : "";
+            if (maxRetries <= 0 || URLUtil.IsLikelyLiveStream(urlStr))
+                return true;
+            if (retryCount >= maxRetries)
+            {
+                gaveUp = true;
+                return false;
+            }
+            retryCount++;
+            return true;
+        }
+
+        void _ResetRetries()
+        {
+            retryCount = 0;
+            gaveUp = false;
         }
 
         public bool _IsAdmin()
@@ -537,6 +665,7 @@ namespace RBI
             // There was some code here to bypass load owner sync bla bla
 
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
 
             DebugLog("Starting video load from sync");
 
@@ -621,6 +750,8 @@ namespace RBI
                     _StartVideoLoad();
                     _videoTargetTime = startTime;
                 }
+                else
+                    _StartVideoLoad();
                 return;
             }
 

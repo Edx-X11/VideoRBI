@@ -54,21 +54,21 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 1430095223492381459}
-  normalColor: {r: 1, g: 1, b: 1, a: 0.8}
-  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.4}
-  activeColor: {r: 0.5412, g: 0.2902, b: 0.3608, a: 0.7}
-  attentionColor: {r: 0.9, g: 0, b: 0, a: 0.5}
-  backgroundColor: {r: 0, g: 0, b: 0, a: 1}
-  backgroundTitleColor: {r: 0.0588, g: 0.0314, b: 0.0471, a: 1}
-  buttonBackgroundColor: {r: 0.1412, g: 0.0745, b: 0.1059, a: 1}
-  sliderBackgroundColor: {r: 0.1412, g: 0.0745, b: 0.1059, a: 1}
-  volumeFillColor: {r: 0.2000, g: 0.1020, b: 0.1490, a: 1}
-  volumeHandleColor: {r: 0.2902, g: 0.1529, b: 0.2078, a: 1}
-  trackerFillColor: {r: 0.2000, g: 0.1020, b: 0.1490, a: 1}
-  trackerHandleColor: {r: 0.2902, g: 0.1529, b: 0.2078, a: 1}
-  generalTextColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-  mainTextColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
-  subTextColor: {r: 0.8, g: 0.8, b: 0.8, a: 0.3}
+  normalColor: {r: 0.925, g: 0.925, b: 0.933, a: 0.85}
+  disabledColor: {r: 0.55, g: 0.55, b: 0.558, a: 0.45}
+  activeColor: {r: 0.784, g: 0.784, b: 0.792, a: 0.9}
+  attentionColor: {r: 0.98, g: 0.98, b: 0.988, a: 0.75}
+  backgroundColor: {r: 0.051, g: 0.051, b: 0.059, a: 1}
+  backgroundTitleColor: {r: 0.031, g: 0.031, b: 0.039, a: 1}
+  buttonBackgroundColor: {r: 0.11, g: 0.11, b: 0.118, a: 1}
+  sliderBackgroundColor: {r: 0.149, g: 0.149, b: 0.157, a: 1}
+  volumeFillColor: {r: 0.353, g: 0.353, b: 0.361, a: 1}
+  volumeHandleColor: {r: 0.784, g: 0.784, b: 0.792, a: 1}
+  trackerFillColor: {r: 0.604, g: 0.604, b: 0.612, a: 1}
+  trackerHandleColor: {r: 0.941, g: 0.941, b: 0.949, a: 1}
+  generalTextColor: {r: 0.925, g: 0.925, b: 0.933, a: 1}
+  mainTextColor: {r: 0.962, g: 0.962, b: 0.97, a: 0.95}
+  subTextColor: {r: 0.627, g: 0.627, b: 0.635, a: 0.55}
 --- !u!114 &1430095223492381459
 MonoBehaviour:
   m_ObjectHideFlags: 0

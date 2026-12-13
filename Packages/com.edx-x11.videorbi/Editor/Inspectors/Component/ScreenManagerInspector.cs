@@ -376,6 +376,22 @@ namespace RBI
                 serializedObject.ApplyModifiedProperties();
             }
 
+            // Keep every screen list's companion lists the same length as the list itself. Scenes where they got out
+            // of step crashed the screen manager in VRChat and this inspector.
+            bool fitted = MatchArraySize(nameof(ScreenManager.screenMaterialIndex), nameof(ScreenManager.screenMesh));
+            fitted |= MatchArraySize(nameof(ScreenManager.materialPropertyList), nameof(ScreenManager.materialUpdateList));
+            foreach (string companion in new[] { nameof(ScreenManager.propMaterialOverrideList), nameof(ScreenManager.propMaterialIndexList), nameof(ScreenManager.propPropertyList) })
+                fitted |= MatchArraySize(companion, nameof(ScreenManager.propMeshList));
+            foreach (string companion in new[] { nameof(ScreenManager.renderOutMatProps), nameof(ScreenManager.renderOutSize), nameof(ScreenManager.renderOutTargetAspect),
+                nameof(ScreenManager.renderOutResize), nameof(ScreenManager.renderOutExpandSize), nameof(ScreenManager.renderOutGlobalTex),
+                nameof(ScreenManager.renderOutDoubleBufferAVPro), nameof(ScreenManager.renderOutDoubleBufferUnity) })
+                fitted |= MatchArraySize(companion, nameof(ScreenManager.renderOutCrt));
+            if (fitted)
+            {
+                serializedObject.ApplyModifiedProperties();
+                Debug.Log($"[VideoRBI] Screen Manager on {((ScreenManager)target).gameObject.name}: fixed screen lists that were out of step. Save the scene to keep the fix.", target);
+            }
+
             debugBlock = new DebugInspectorBlock(serializedObject);
 
             // CRT texture
@@ -387,6 +403,17 @@ namespace RBI
             vrslVersion = GetVRSLVersion();
             vrslOutsideLinked = IsVRSLOnAnotherManager();
             FindExternal();
+        }
+
+        bool MatchArraySize(string companionName, string mainName)
+        {
+            SerializedProperty companion = serializedObject.FindProperty(companionName);
+            SerializedProperty main = serializedObject.FindProperty(mainName);
+            if (companion == null || main == null || companion.arraySize == main.arraySize)
+                return false;
+
+            companion.arraySize = main.arraySize;
+            return true;
         }
 
         static SerializedProperty GetElementSafe(SerializedProperty arr, int index)
@@ -1518,7 +1545,6 @@ namespace RBI
 
             if (entry.useMaterialOverride)
             {
-                int matIndex = manager.propMaterialIndexList[index];
                 if (entry.materialIndex >= 0 && entry.materialIndex < mats.Length)
                     compat = compatMaterialShader(mats[entry.materialIndex]);
             }
@@ -1559,20 +1585,22 @@ namespace RBI
 
         private static EditorScreenPropertyMap GetPropertyMapForOverride(ScreenManager manager, int index)
         {
-            MeshRenderer renderer = manager.propMeshList[index];
+            // PropBlockEntry reads each list safely, even if one is shorter than the others
+            PropBlockEntry entry = new PropBlockEntry(manager, index);
+            MeshRenderer renderer = entry.renderer;
             if (!renderer)
                 return null;
 
-            ScreenPropertyMap map = manager.propPropertyList[index];
+            ScreenPropertyMap map = entry.propertyMap;
             if (map)
                 return EditorScreenPropertyMap.FromPropertyMap(map);
 
             Material[] mats = renderer.sharedMaterials;
 
-            bool useMatIndex = manager.propMaterialOverrideList[index] == 1;
+            bool useMatIndex = entry.useMaterialOverride;
             if (useMatIndex)
             {
-                int matIndex = manager.propMaterialIndexList[index];
+                int matIndex = entry.materialIndex;
                 if (matIndex >= 0 && matIndex < mats.Length)
                     return EditorScreenPropertyMap.FromMaterial(mats[matIndex]);
             }
@@ -1623,12 +1651,14 @@ namespace RBI
             if (logoTex == null && manager.logoTexture is Texture2D)
                 logoTex = (Texture2D)manager.logoTexture;
 
-            for (int i = 0; i < manager.propMeshList.Length; i++)
+            int count = manager.propMeshList?.Length ?? 0;
+            for (int i = 0; i < count; i++)
             {
-                bool useMatOverride = manager.propMaterialOverrideList[i] == 1;
-                int matIndex = manager.propMaterialIndexList[i];
+                PropBlockEntry entry = new PropBlockEntry(manager, i);
+                bool useMatOverride = entry.useMaterialOverride;
+                int matIndex = entry.materialIndex;
 
-                MeshRenderer mesh = manager.propMeshList[i];
+                MeshRenderer mesh = entry.renderer;
                 EditorScreenPropertyMap map = GetPropertyMapForOverride(manager, i);
 
                 if (!mesh || map == null)

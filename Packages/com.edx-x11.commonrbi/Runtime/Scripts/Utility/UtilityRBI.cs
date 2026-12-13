@@ -70,6 +70,18 @@ namespace RBI
             return resized;
         }
 
+        /// <summary>
+        /// Grows the array to at least the given size, and turns a null array into a new one. Never shrinks it.
+        /// Use it for inspector lists that must line up with another list: a scene can end up with one shorter
+        /// than the other, and reading past the end halts the whole Udon script.
+        /// </summary>
+        public static Array ArrayAtLeast(Array source, int size, Type elementType)
+        {
+            if (!Utilities.IsValid(source))
+                return Array.CreateInstance(elementType, size);
+            return ArrayMinSize(source, size, elementType);
+        }
+
         /// <summary>Grows the array to at least the given size. Never shrinks it.</summary>
         public static Array ArrayMinSize(Array source, int size, Type elementType)
         {

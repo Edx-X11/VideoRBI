@@ -28,10 +28,11 @@ namespace RBI
         public Text urlText;
         public Text placeholderText;
 
-        Color normalColor = new Color(0.945f, 0.875f, 0.890f, 0.85f);
-        Color disabledColor = new Color(0.620f, 0.549f, 0.600f, 0.45f);
-        Color activeColor = new Color(0.906f, 0.639f, 0.678f, 0.9f);
-        Color attentionColor = new Color(0.925f, 0.478f, 0.596f, 0.75f);
+        // State colours. Serialized (but hidden) so VideoRBI > Theme can switch them with the rest of the player.
+        [SerializeField, HideInInspector] Color normalColor = new Color(0.945f, 0.875f, 0.890f, 0.85f);
+        [SerializeField, HideInInspector] Color disabledColor = new Color(0.620f, 0.549f, 0.600f, 0.45f);
+        [SerializeField, HideInInspector] Color activeColor = new Color(0.906f, 0.639f, 0.678f, 0.9f);
+        [SerializeField, HideInInspector] Color attentionColor = new Color(0.925f, 0.478f, 0.596f, 0.75f);
 
         const int PLAYER_STATE_STOPPED = 0;
         const int PLAYER_STATE_LOADING = 1;
@@ -110,6 +111,15 @@ namespace RBI
                 return;
 
             videoPlayer._Resync();
+            _ShowResyncMessage();
+            SendCustomEventDelayedSeconds(nameof(_ShowResyncMessage), 0.75f);
+        }
+
+        public void _ShowResyncMessage()
+        {
+            if (!Utilities.IsValid(videoPlayer) || videoPlayer.lastResyncMessage == null || videoPlayer.lastResyncMessage == "")
+                return;
+            _SetStatusOverride(videoPlayer.lastResyncMessage, 2.5f);
         }
 
         public void _HandleStop()
@@ -251,6 +261,11 @@ namespace RBI
                     syncIcon.color = normalColor;
                     loadActive = false;
 
+                    if (videoPlayer.blockedSite)
+                        SetPlaceholderText("This site isn't allowed here");
+                    else if (videoPlayer.gaveUp)
+                        SetPlaceholderText("Couldn't play this link");
+                    else
                     switch (videoPlayer.localLastErrorCode)
                     {
                         case VideoError.RateLimited:

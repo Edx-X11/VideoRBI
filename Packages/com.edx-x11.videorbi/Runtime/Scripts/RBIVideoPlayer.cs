@@ -87,6 +87,59 @@ namespace RBI
         public bool syncing;
         [NonSerialized]
         public VideoError lastErrorCode;
+        /// <summary>What the last resync did, for the controls to show: "Resynced", "Reloading video…" and so on.</summary>
+        [NonSerialized]
+        public string lastResyncMessage = "";
+
+        [Tooltip("How many times to retry a link that won't play before giving up and showing the error. " +
+            "Livestream links (Twitch, VRCDN, rtmp, rtsp, .m3u8) keep waiting for the stream to come up. 0 keeps retrying forever.")]
+        public int maxRetries = 3;
+        /// <summary>Retries used so far on the current link.</summary>
+        [NonSerialized]
+        public int retryCount;
+        /// <summary>True when the player stopped retrying a link that wouldn't play.</summary>
+        [NonSerialized]
+        public bool gaveUp;
+
+        [Tooltip("Only play links from sites on VRChat's trusted list (YouTube, Twitch, VRCDN, Vimeo, SoundCloud and others) " +
+            "plus the extra sites below. Stops anyone using the player to grab viewers' IP addresses with their own server. " +
+            "Every viewer's player checks the link itself. Off by default.")]
+        public bool trustedSitesOnly = false;
+        [Tooltip("Extra sites allowed when Trusted Sites Only is on, such as your own video host. " +
+            "\"example.com\" also covers its subdomains.")]
+        public string[] extraAllowedSites = new string[0];
+        /// <summary>True when the current link was refused because its site isn't allowed.</summary>
+        [NonSerialized]
+        public bool blockedSite;
+
+        /// <summary>False when Trusted Sites Only is on and this link's site isn't allowed.</summary>
+        protected bool _IsSiteAllowed(VRCUrl url)
+        {
+            if (!trustedSitesOnly)
+                return true;
+            return Utilities.IsValid(url) && URLUtil.IsTrustedSite(url.Get(), extraAllowedSites);
+        }
+
+        /// <summary>Uses up one retry for this link, or returns false (and sets gaveUp) when they've run out.</summary>
+        protected bool _AllowRetry(VRCUrl url)
+        {
+            string urlStr = Utilities.IsValid(url) ? url.Get() : "";
+            if (maxRetries <= 0 || URLUtil.IsLikelyLiveStream(urlStr))
+                return true;
+            if (retryCount >= maxRetries)
+            {
+                gaveUp = true;
+                return false;
+            }
+            retryCount++;
+            return true;
+        }
+
+        protected void _ResetRetries()
+        {
+            retryCount = 0;
+            gaveUp = false;
+        }
         [NonSerialized]
         public bool streamFallback;
         [NonSerialized]

@@ -1,7 +1,7 @@
 {
   "name": "com.edx-x11.videorbi",
   "displayName": "VideoRBI",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "unity": "2022.3",
   "description": "Synced and local video players for VRChat worlds, in the E_DX Rose style: playlists, queues, livestreams, screen and audio managers, access control and AudioLink support.",
   "author": {
@@ -14,6 +14,6 @@
   "changelogUrl": "https://github.com/Edx-X11/VideoRBI/blob/main/CHANGELOG.md",
   "vpmDependencies": {
     "com.vrchat.worlds": "^3.8.0",
-    "com.edx-x11.commonrbi": "^1.0.0"
+    "com.edx-x11.commonrbi": "^1.1.0"
   }
 }

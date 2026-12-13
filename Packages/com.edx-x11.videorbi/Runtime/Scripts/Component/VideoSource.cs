@@ -304,6 +304,7 @@ namespace RBI
             {
                 if (!videoMux || !videoMux.AVProInEditor)
                 {
+                    Debug.LogWarning("[VideoRBI] The Stream (AVPro) player only works inside VRChat, not in Unity's Play mode. Use VRChat SDK > Build & Test to try streams.");
                     if (videoMux)
                         videoMux._OnVideoError(id, VideoErrorRBI.NoAVProInEditor);
                     return;
@@ -318,6 +319,16 @@ namespace RBI
             videoPlayer.LoadURL(url);
             if (traceLogging) _DebugTrace("Trace:   LoadURL -> Done");
         }
+
+#if UNITY_EDITOR
+        // Editor only: the editor link helper (Editor/EditorUrlResolver.cs) calls this when Unity's Play mode is given a
+        // livestream link, which Unity's own video player can't play. It shows the reason on the player.
+        public void _EditorStreamLink()
+        {
+            if (videoMux)
+                videoMux._OnVideoError(id, VideoErrorRBI.StreamInEditor);
+        }
+#endif
 
         public void _VideoSetTime(float time)
         {

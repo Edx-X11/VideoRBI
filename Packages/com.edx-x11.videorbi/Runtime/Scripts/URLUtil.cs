@@ -70,6 +70,104 @@ public static class URLUtil
         return GetYoutubeID(url) != null;
     }
 
+    // VRChat's video player allowlist (creators.vrchat.com/worlds/udon/video-players/www-whitelist), checked December 2026.
+    // "*.example.com" covers example.com and its subdomains; the others are exact.
+    const string TrustedSites =
+        "vod-progressive.akamaized.net *.facebook.com *.fbcdn.net *.googlevideo.com *.hyperbeam.com *.hyperbeam.dev " +
+        "*.mixcloud.com *.nicovideo.jp soundcloud.com *.sndcdn.com *.topaz.chat *.twitch.tv *.ttvnw.net *.twitchcdn.net " +
+        "*.vrcdn.live *.vrcdn.video *.vrcdn.cloud *.vimeo.com *.youku.com *.youtube.com youtu.be";
+
+    /// <summary>The site part of a link, lower case: "https://www.youtube.com/watch?v=x" gives "www.youtube.com".</summary>
+    public static string GetHost(string url)
+    {
+        if (url == null)
+            return "";
+        string u = url.Trim().ToLower();
+        int scheme = u.IndexOf("://");
+        if (scheme >= 0)
+            u = u.Substring(scheme + 3);
+
+        int end = u.Length;
+        int cut = u.IndexOf("/");
+        if (cut >= 0 && cut < end) end = cut;
+        // Some video backends treat a backslash like "/": "https://bad.example\@www.youtube.com" goes to bad.example,
+        // so the site part must end there too, or such a link would pass as YouTube.
+        cut = u.IndexOf("\\");
+        if (cut >= 0 && cut < end) end = cut;
+        cut = u.IndexOf("?");
+        if (cut >= 0 && cut < end) end = cut;
+        cut = u.IndexOf("#");
+        if (cut >= 0 && cut < end) end = cut;
+        u = u.Substring(0, end);
+
+        int at = u.LastIndexOf("@");
+        if (at >= 0)
+            u = u.Substring(at + 1);
+        int colon = u.IndexOf(":");
+        if (colon >= 0)
+            u = u.Substring(0, colon);
+        if (u.EndsWith("."))
+            u = u.Substring(0, u.Length - 1);
+        return u;
+    }
+
+    static bool HostMatches(string host, string pattern, bool plainCoversSubdomains)
+    {
+        if (pattern == null)
+            return false;
+        string p = pattern.Trim().ToLower();
+        if (p == "")
+            return false;
+        if (p.Contains("://"))
+            p = GetHost(p);
+        if (p.StartsWith("*."))
+            p = p.Substring(2);
+        else if (!plainCoversSubdomains)
+            return host == p;
+        return host == p || host.EndsWith("." + p);
+    }
+
+    /// <summary>
+    /// True if the link's site is on VRChat's video allowlist, or in the world owner's extra sites.
+    /// Extra sites can be written as "example.com" (covers its subdomains too), "*.example.com" or a full link.
+    /// </summary>
+    public static bool IsTrustedSite(string url, string[] extraSites)
+    {
+        string host = GetHost(url);
+        if (host == "")
+            return false;
+
+        string[] trusted = TrustedSites.Split(new char[] { ' ' });
+        for (int i = 0; i < trusted.Length; i++)
+        {
+            if (HostMatches(host, trusted[i], false))
+                return true;
+        }
+
+        if (extraSites != null)
+        {
+            for (int i = 0; i < extraSites.Length; i++)
+            {
+                if (HostMatches(host, extraSites[i], true))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// True for links that are most likely livestreams, which can fail while the stream is offline and
+    /// should keep being retried until it comes up: Twitch, VRCDN, rtmp/rtsp/srt and HLS (.m3u8).
+    /// </summary>
+    public static bool IsLikelyLiveStream(string url)
+    {
+        if (url == null || url == "")
+            return false;
+        string u = url.ToLower();
+        return u.StartsWith("rtmp://") || u.StartsWith("rtmps://") || u.StartsWith("rtsp://") || u.StartsWith("rtspt://")
+            || u.StartsWith("srt://") || u.Contains("vrcdn.live") || u.Contains("twitch.tv/") || u.Contains(".m3u8");
+    }
+
     public static bool IsTwitchUrl(VRCUrl url)
     {
         if (url == null)

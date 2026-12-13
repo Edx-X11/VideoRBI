@@ -703,9 +703,103 @@ namespace RBI
             RequestSerialization();
         }
 
+        // Resync: if the video is playing fine and only out of time, jump to where everyone else is.
+        // Only reload when it's actually stuck, broken or a livestream. Neither path goes back to the start:
+        // a reload resumes at the owner's current position.
+        bool _resyncProbing;
+        float _resyncProbeVideoTime;
+        const float ResyncProbeSeconds = 0.5f;
+
         public override void _Resync()
         {
             if (_usingTrace) _DebugTrace("Resync");
+            if (_resyncProbing)
+                return;
+            _ResetRetries();
+
+            if (!_CanResyncBySeeking())
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            // Paused with the owner: nothing is moving, so just line up the paused frame.
+            if (paused)
+            {
+                _ResyncBySeeking();
+                return;
+            }
+
+            // Playing: make sure the video is actually advancing before trusting a jump.
+            _resyncProbing = true;
+            _resyncProbeVideoTime = videoMux.VideoTime;
+            lastResyncMessage = "Resyncing…";
+            SendCustomEventDelayedSeconds(nameof(_ResyncProbe), ResyncProbeSeconds);
+        }
+
+        public void _ResyncProbe()
+        {
+            _resyncProbing = false;
+            if (!_CanResyncBySeeking())
+            {
+                _ResyncByReloading();
+                return;
+            }
+
+            float advanced = videoMux.VideoTime - _resyncProbeVideoTime;
+            if (advanced < ResyncProbeSeconds * 0.4f)
+            {
+                if (_usingDebug) _DebugLog($"Resync: video only moved {advanced:N2}s in {ResyncProbeSeconds}s, reloading");
+                _ResyncByReloading();
+                return;
+            }
+
+            _ResyncBySeeking();
+        }
+
+        bool _CanResyncBySeeking()
+        {
+            return LocalPlaybackValid && seekableSource && _syncOwnerPlaying && !_waitForSync
+                && _loadedVideoNumber == _syncVideoNumber
+                && playerState == VIDEO_STATE_PLAYING && paused == _syncOwnerPaused;
+        }
+
+        void _ResyncBySeeking()
+        {
+            float duration = videoMux.VideoDuration;
+            if (duration <= 0 || float.IsInfinity(duration) || float.IsNaN(duration))
+            {
+                // No usable length yet: a jump would go to the start, so reload at the owner's position instead
+                _ResyncByReloading();
+                return;
+            }
+            float target = Mathf.Clamp(_GetTargetTime(0) + localOffset, 0f, duration);
+            float off = videoMux.VideoTime - target;
+
+            // In the last couple of seconds AVPro can trip over a seek; the video is about to end anyway.
+            if (duration - target < 2 || duration - videoMux.VideoTime < 2)
+            {
+                lastResyncMessage = "Already in sync";
+                return;
+            }
+
+            if (_usingDebug) _DebugLog($"Resync: jumping {off:N2}s to {target:N2}");
+
+            videoMux._VideoSetTime(target);
+            _ResetSyncState();
+            lastResyncMessage = Mathf.Abs(off) < 0.25f ? "Already in sync" : "Resynced";
+        }
+
+        void _ResyncByReloading()
+        {
+            bool isOwner = Networking.IsOwner(gameObject);
+            if (!LocalPlaybackValid || (!_syncOwnerPlaying && !(isOwner && playerState != VIDEO_STATE_STOPPED)))
+            {
+                lastResyncMessage = "Nothing playing to resync";
+                return;
+            }
+
+            lastResyncMessage = playerState == VIDEO_STATE_PLAYING && !seekableSource ? "Catching up to live…" : "Reloading video…";
             _ForceResync();
         }
 
@@ -878,6 +972,7 @@ namespace RBI
             _syncUrlSourceIndex = urlSourceIndex;
             _syncVideoNumber += isOwner ? 1 : 2;
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
             _syncOwnerPlaying = false;
             _syncOwnerPaused = false;
             _skipAdvanceNextTrack = false;
@@ -1093,6 +1188,17 @@ namespace RBI
             }
 
             _resolvedUrl = url;
+
+            // Trusted Sites Only: refuse links from other sites before anything connects to them.
+            // Each viewer checks for themselves, so a modified client can't switch this off for others.
+            blockedSite = !_IsSiteAllowed(url);
+            if (blockedSite)
+            {
+                if (_usingDebug) _DebugLog($"Blocked: {URLUtil.GetHost(url.Get())} isn't on the trusted list");
+                _UpdatePlayerStateError(VideoError.AccessDenied);
+                return;
+            }
+
             videoMux._VideoLoadURL(url);
         }
 
@@ -1203,6 +1309,7 @@ namespace RBI
             if (_usingTrace) _DebugTrace("Event OnVideoStart");
 
             _videoReady = false;
+            _ResetRetries();
 
             if (Networking.IsOwner(gameObject))
             {
@@ -1391,6 +1498,7 @@ namespace RBI
                     switch (videoMux.LastErrorRBI)
                     {
                         case VideoErrorRBI.NoAVProInEditor: code = "AVPro Not Supported in Simulator"; break;
+                        case VideoErrorRBI.StreamInEditor: code = "Livestream Link in Unity Play Mode"; break;
                         case VideoErrorRBI.RetryEndStream: code = "Retry End of Stream"; break;
                         case VideoErrorRBI.Unknown: code = "Unknown Error (RBI)"; break;
                     }
@@ -1467,6 +1575,13 @@ namespace RBI
             if (videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream)
                 action = VideoErrorAction.Retry;
 
+            // Unity's Play mode can never play a livestream, so don't retry or stop: keep the reason on the player
+            if (videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.StreamInEditor)
+            {
+                _UpdateHandlers(EVENT_VIDEO_STATE_UPDATE);
+                return;
+            }
+
             if (Networking.IsOwner(gameObject))
             {
                 if (streamFallback || videoFallback)
@@ -1492,9 +1607,18 @@ namespace RBI
 
                 if (_usingDebug) _DebugLog($"Error retry action: {action}");
 
+                // A stream that ended keeps waiting to come back; any other link gets a few tries, then stops on the error.
+                bool endOfStream = videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream;
+                bool giveUp = action == VideoErrorAction.Retry && !endOfStream && !_AllowRetry(_syncUrl);
+                if (giveUp && _usingDebug) _DebugLog($"Giving up on this link after {retryCount} retries");
+
                 _UpdateHandlers(EVENT_VIDEO_STATE_UPDATE);
 
-                if (action == VideoErrorAction.Retry)
+                if (giveUp)
+                {
+                    // Stay on the error screen until someone loads something else or presses resync.
+                }
+                else if (action == VideoErrorAction.Retry)
                     _StartVideoLoadDelay(retryTimeout);
                 else if (action == VideoErrorAction.Advance)
                     _ConditionalPlayNext(retryTimeout);
@@ -1527,7 +1651,9 @@ namespace RBI
                         fallbackSourceOverride = streamFallback ? VideoSource.VIDEO_SOURCE_AVPRO : VideoSource.VIDEO_SOURCE_UNITY;
                     }
 
-                    if (action == VideoErrorAction.Advance || action == VideoErrorAction.Retry)
+                    bool endOfStream = videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream;
+                    if (action == VideoErrorAction.Advance
+                        || (action == VideoErrorAction.Retry && (endOfStream || _AllowRetry(_syncUrl))))
                         _StartVideoLoadDelay(retryTimeout);
                 }
 
@@ -1755,6 +1881,7 @@ namespace RBI
                 urlInfoResolver._ResolveInfo(_syncUrl);
 
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
             _UpdateLastUrl();
 
             if (LocalPlaybackValid)

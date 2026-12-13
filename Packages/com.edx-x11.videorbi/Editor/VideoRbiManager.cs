@@ -833,7 +833,7 @@ namespace RBI
         [MenuItem("GameObject/VideoRBI/Components/Dependent Source", false, 253)]
         public static void AddDependentSourceToScene()
         {
-            Undo.SetCurrentGroupName("Add URL Info Resolver");
+            Undo.SetCurrentGroupName("Add Dependent Source");
             int undoGroup = Undo.GetCurrentGroup();
 
             RBIVideoPlayer vp = GetVideoPlayer();

@@ -17,6 +17,9 @@ YouTube and most video sites need a URL resolver to play inside Unity. If VRChat
 VideoRBI uses it automatically and logs `[VideoRBI YTDL]` lines in the Console. AVPro sources don't play in the editor
 by default; the player falls back to the Unity video source there.
 
+**Livestreams only play inside VRChat.** In Play mode, a livestream link shows *Livestreams play in VRChat only: use
+Build & Test* on the controls and a `[VideoRBI]` warning in the Console. Use **Build & Test** to try them. See [[FAQ]].
+
 ## Other players
 
 | Menu item (under GameObject > VideoRBI) | Use it for |
@@ -33,3 +36,24 @@ prefab copies** in the setup window, or use **VideoRBI > Make My Prefab Copies i
 change on them is kept.
 
 Next: [[Sync Video Player|Sync-Video-Player]].
+
+## Clubs, events and lounges
+
+The setup window also builds three venue layouts from the standard Sync Video Player (or use **VideoRBI > Add Event Player**):
+
+- **Club Wall:** a screen about 14 m wide, the full controls at a DJ booth 4 m in front of it, and two small crowd pads with resync, volume and mute. It starts on AVPro, which suits streams, and is locked so only your DJs can change the video: add them to its Access Control.
+- **Event Stage:** a main screen about 9 m wide, two angled side screens showing the same picture, a banner with your event's name and what's playing, and a staff desk 10 m back. Locked, with Access Control for your staff. Set the headline on the **Now Playing Banner**.
+- **Lounge:** a TV-sized screen with the controls just under it and a queue beside it. Anyone can queue up to five tracks.
+
+Everything is placed relative to the player, so move the booth, pads, desk or queue wherever your world needs them.
+
+## Themes
+
+VideoRBI comes in **E_DX Rose** (the default), and neutral **Black** and **Gray** for worlds that want something plainer.
+Open **VideoRBI > Theme** (or the **Theme** button in the setup window):
+
+- **Use … for new players** sets your project's theme. Every player you add after that, including the club and event layouts, comes in that theme. It's saved with your project.
+- **Apply … to every player in this scene** re-skins the players already there: controls, Options panel, queue, the now-playing banner, the loading, error and audio screens, the idle logo and the audio ring.
+
+Colours and screen pictures you've changed yourself are left alone, and Undo works as normal. You can switch back and forth as often as you like.
+
