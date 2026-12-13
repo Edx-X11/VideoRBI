@@ -1,0 +1,14 @@
+# Release names: Scots weather words, used in order, shown as <version>-<Name> (e.g. 1.1.0-Haar). One word each. Prepare Release picks the first one not already in
+# CHANGELOG.md unless you type your own. Add more at the bottom any time.
+Dreich      | grey, damp and gloomy
+Smirr       | fine, drifting drizzle
+Haar        | cold sea fog rolling in
+Blatter     | a heavy, rattling downpour
+Gloaming    | the soft light at dusk
+Snell       | a biting cold wind
+Drookit     | soaked right through
+Skiff       | a quick light shower
+Thunner     | thunder
+Plowter     | splashing about in puddles
+Mochie      | warm, close and muggy
+Gowkstorm   | a short spring storm

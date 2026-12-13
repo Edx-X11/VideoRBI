@@ -449,7 +449,9 @@ namespace RBI
         {
             Card(() =>
             {
-                GUILayout.Label($"VideoRBI {VideoRbiUpdateChecker.LatestVersion} is out", headStyle);
+                GUILayout.Label($"VideoRBI {VideoRbiUpdateChecker.LatestLabel} is out", headStyle);
+                if (VideoRbiUpdateChecker.LatestTagline != "")
+                    GUILayout.Label("<i>\u201c" + VideoRbiUpdateChecker.LatestTagline + "\u201d</i>", bodyStyle);
                 GUILayout.Label($"You have {installed}. To update, open the VRChat Creator Companion, choose this project under " +
                     "<b>Manage Project</b>, and update <b>VideoRBI</b> and <b>CommonRBI</b>.", bodyStyle);
                 GUILayout.Space(4);

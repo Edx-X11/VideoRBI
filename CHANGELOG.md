@@ -1,6 +1,8 @@
 # Changelog
 
-## VideoRBI 1.0.0
+## VideoRBI 1.0.0-Dreich
+
+> It's dreich outside. Stay in and watch something.
 
 The first VideoRBI release. It starts from VideoTXL 2.6.0-beta.2 (MIT) and changes:
 

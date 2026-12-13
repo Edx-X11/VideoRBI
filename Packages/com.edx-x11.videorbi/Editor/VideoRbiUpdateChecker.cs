@@ -26,6 +26,8 @@ namespace RBI
         const string KeyLastCheck = "VideoRBI.Update.LastCheck";
         const string KeyLatest = "VideoRBI.Update.Latest";
         const string KeyLatestUrl = "VideoRBI.Update.LatestUrl";
+        const string KeyLatestLabel = "VideoRBI.Update.LatestLabel";
+        const string KeyLatestTagline = "VideoRBI.Update.LatestTagline";
         const string KeySkipped = "VideoRBI.Update.Skipped";
         const string KeyAnnounced = "VideoRBI.Update.Announced";
 
@@ -36,6 +38,8 @@ namespace RBI
         {
             public string tag_name;
             public string html_url;
+            public string name;
+            public string body;
             public bool draft;
             public bool prerelease;
         }
@@ -74,6 +78,19 @@ namespace RBI
         public static string LatestVersion => EditorPrefs.GetString(KeyLatest, "");
 
         public static string LatestUrl => EditorPrefs.GetString(KeyLatestUrl, ReleasesUrl);
+
+        /// <summary>The newest release's version with its name, like 1.1.0-Haar.</summary>
+        public static string LatestLabel
+        {
+            get
+            {
+                string label = EditorPrefs.GetString(KeyLatestLabel, "");
+                return label != "" ? label : LatestVersion;
+            }
+        }
+
+        /// <summary>The newest release's one-line tagline, or empty.</summary>
+        public static string LatestTagline => EditorPrefs.GetString(KeyLatestTagline, "");
 
         public static DateTime? LastChecked
         {
@@ -177,6 +194,8 @@ namespace RBI
                 {
                     EditorPrefs.SetString(KeyLatest, Clean(release.tag_name));
                     EditorPrefs.SetString(KeyLatestUrl, string.IsNullOrEmpty(release.html_url) ? ReleasesUrl : release.html_url);
+                    EditorPrefs.SetString(KeyLatestLabel, LabelFrom(release.name, Clean(release.tag_name)));
+                    EditorPrefs.SetString(KeyLatestTagline, TaglineFrom(release.body));
                 }
             }
             else if (done.responseCode == 404)
@@ -211,8 +230,9 @@ namespace RBI
                     $"You have the latest VideoRBI ({installed}).", "OK");
                 return;
             }
+            string tagline = LatestTagline != "" ? "\"" + LatestTagline + "\"\n\n" : "";
             int pick = EditorUtility.DisplayDialogComplex("VideoRBI updates",
-                $"VideoRBI {LatestVersion} is out. You have {installed}.\n\n" +
+                $"VideoRBI {LatestLabel} is out. You have {installed}.\n\n{tagline}" +
                 "To update, open the VRChat Creator Companion, choose this project under Manage Project, and update VideoRBI and CommonRBI.",
                 "See what's new", "Later", "Skip this version");
             if (pick == 0)
@@ -227,13 +247,37 @@ namespace RBI
             if (!UpdateAvailable || EditorPrefs.GetString(KeyAnnounced, "") == LatestVersion)
                 return;
             EditorPrefs.SetString(KeyAnnounced, LatestVersion);
-            string text = $"VideoRBI {LatestVersion} is out (you have {InstalledVersion}).";
-            Debug.Log($"[VideoRBI] {text} Update it in the VRChat Creator Companion. What's new: {LatestUrl}");
+            string text = $"VideoRBI {LatestLabel} is out (you have {InstalledVersion}).";
+            string tagline = LatestTagline != "" ? $" \"{LatestTagline}\"" : "";
+            Debug.Log($"[VideoRBI] {text}{tagline} Update it in the VRChat Creator Companion. What's new: {LatestUrl}");
             if (SceneView.lastActiveSceneView != null)
                 SceneView.lastActiveSceneView.ShowNotification(new GUIContent(text + "\nSee VideoRBI → Setup Window."), 6);
         }
 
         // ---- Versions ----------------------------------------------------------
+
+        // "VideoRBI 1.1.0-Haar" -> "1.1.0-Haar"; falls back to the plain version.
+        static string LabelFrom(string releaseName, string version)
+        {
+            if (string.IsNullOrEmpty(releaseName))
+                return version;
+            string label = releaseName.Trim();
+            if (label.StartsWith("VideoRBI ", StringComparison.OrdinalIgnoreCase))
+                label = label.Substring("VideoRBI ".Length).Trim();
+            return label.StartsWith(version, StringComparison.Ordinal) ? label : version;
+        }
+
+        // The tagline is the release notes' first line when it's a quote: "> The videoplayer now runs supa fast".
+        static string TaglineFrom(string body)
+        {
+            if (string.IsNullOrEmpty(body))
+                return "";
+            string first = body.TrimStart().Split('\n')[0].Trim();
+            if (!first.StartsWith(">"))
+                return "";
+            first = first.Substring(1).Trim();
+            return first.Length > 120 ? first.Substring(0, 117) + "…" : first;
+        }
 
         static string Clean(string tag)
         {
