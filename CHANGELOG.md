@@ -7,6 +7,11 @@
   retrying. This also works when another package (such as USharpVideo) resolves links in the editor.
 - **Stream player in Play mode:** clearer message (*Streams play in VRChat only: use Build & Test*) plus a Console warning.
 - **Privacy:** the editor no longer prints resolved video links in full (they contain your IP address), only the site.
+- **Fixed: screens stuck on the logo.** If a Screen Manager's screen lists got out of step (for example after adding
+  screens), it crashed in VRChat (`ScreenManager.cs(1567): … SystemObjectArray.__Get…`) and every screen stayed on the
+  logo while the sound played. It now pads the lists itself and logs a warning, and the inspector repairs them when you
+  select the Screen Manager (save the scene afterwards). The inspector no longer throws `IndexOutOfRangeException` either.
+- **Fixed:** property-block screens with no texture property weren't skipped, because the check looked at the wrong name.
 - **Wiki:** a new FAQ page.
 
 ## VideoRBI 1.0.0-Dreich
