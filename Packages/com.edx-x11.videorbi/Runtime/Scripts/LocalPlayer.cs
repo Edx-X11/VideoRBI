@@ -205,6 +205,7 @@ namespace RBI
                 return;
             }
 
+            _ResetRetries();
             // Reload, but carry on from the same spot rather than the start.
             float resumeAt = seekableSource && playerState == VIDEO_STATE_PLAYING ? videoMux.VideoTime : 0;
             _StopVideo();
@@ -215,7 +216,8 @@ namespace RBI
 
         public void _UrlChanged()
         {
-            // A new URL is a new video: start it from the beginning.
+            // A new URL is a new video: start it from the beginning, with a fresh set of retries.
+            _ResetRetries();
             if (playerState == VIDEO_STATE_STOPPED)
                 return;
             _StopVideo();
@@ -355,6 +357,7 @@ namespace RBI
         public void _OnVideoStart()
         {
             if (_usingDebug) _DebugLog("Video start");
+            _ResetRetries();
 
             if (_hasSustainZone && !_inSustainZone)
             {
@@ -409,9 +412,12 @@ namespace RBI
             if (_usingDebug) _DebugLog("Video stream failed: " + url);
             if (_usingDebug) _DebugLog("Error code: " + code);
 
+            if (retryOnError && !_AllowRetry(url) && _usingDebug)
+                _DebugLog($"Giving up on this link after {retryCount} retries");
+
             _UpdatePlayerStateError(videoError);
 
-            if (retryOnError)
+            if (retryOnError && !gaveUp)
                 _PlayVideoAfter(url, retryTimeout);
         }
 

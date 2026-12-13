@@ -70,6 +70,19 @@ public static class URLUtil
         return GetYoutubeID(url) != null;
     }
 
+    /// <summary>
+    /// True for links that are most likely livestreams, which can fail while the stream is offline and
+    /// should keep being retried until it comes up: Twitch, VRCDN, rtmp/rtsp/srt and HLS (.m3u8).
+    /// </summary>
+    public static bool IsLikelyLiveStream(string url)
+    {
+        if (url == null || url == "")
+            return false;
+        string u = url.ToLower();
+        return u.StartsWith("rtmp://") || u.StartsWith("rtmps://") || u.StartsWith("rtsp://") || u.StartsWith("rtspt://")
+            || u.StartsWith("srt://") || u.Contains("vrcdn.live") || u.Contains("twitch.tv/") || u.Contains(".m3u8");
+    }
+
     public static bool IsTwitchUrl(VRCUrl url)
     {
         if (url == null)

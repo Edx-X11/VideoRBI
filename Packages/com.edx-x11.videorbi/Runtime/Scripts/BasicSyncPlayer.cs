@@ -26,6 +26,12 @@ namespace RBI
 
         public bool retryOnError = true;
 
+        [Tooltip("How many times to retry a link that won't play before giving up and showing the error. " +
+            "Livestream links (Twitch, VRCDN, rtmp, rtsp, .m3u8) keep waiting for the stream to come up. 0 keeps retrying forever.")]
+        public int maxRetries = 3;
+        [NonSerialized] public int retryCount;
+        [NonSerialized] public bool gaveUp;
+
         [Tooltip("Write out video player events to VRChat log")]
         public bool debugLogging = true;
 
@@ -167,6 +173,7 @@ namespace RBI
         {
             if (_resyncProbing)
                 return;
+            _ResetRetries();
 
             if (!_CanResyncBySeeking())
             {
@@ -286,6 +293,7 @@ namespace RBI
             _syncUrl = url;
             _syncVideoNumber += isOwner ? 1 : 2;
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
             _syncOwnerPlaying = false;
 
             _syncVideoStartNetworkTime = float.MaxValue;
@@ -459,6 +467,7 @@ namespace RBI
                 return;
 
             DebugLog("Video start");
+            _ResetRetries();
 
             if (Networking.IsOwner(gameObject))
             {
@@ -537,11 +546,18 @@ namespace RBI
             localPlayerState = PLAYER_STATE_ERROR;
             localLastErrorCode = videoError;
 
+            // A few tries, then stay on the error. Livestreams keep waiting for the stream to come up.
+            bool allowRetry = retryOnError && _AllowRetry();
+
             if (Networking.IsOwner(gameObject))
             {
-                if (retryOnError)
+                if (allowRetry)
                 {
                     _StartVideoLoadDelay(retryTimeout);
+                }
+                else if (gaveUp)
+                {
+                    // Stay on the error screen until someone loads something else or presses sync.
                 }
                 else
                 {
@@ -551,10 +567,30 @@ namespace RBI
                     RequestSerialization();
                 }
             }
-            else
+            else if (allowRetry)
             {
                 _StartVideoLoadDelay(retryTimeout);
             }
+        }
+
+        bool _AllowRetry()
+        {
+            string urlStr = Utilities.IsValid(_syncUrl) ? _syncUrl.Get() : "";
+            if (maxRetries <= 0 || URLUtil.IsLikelyLiveStream(urlStr))
+                return true;
+            if (retryCount >= maxRetries)
+            {
+                gaveUp = true;
+                return false;
+            }
+            retryCount++;
+            return true;
+        }
+
+        void _ResetRetries()
+        {
+            retryCount = 0;
+            gaveUp = false;
         }
 
         public bool _IsAdmin()
@@ -594,6 +630,7 @@ namespace RBI
             // There was some code here to bypass load owner sync bla bla
 
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
 
             DebugLog("Starting video load from sync");
 

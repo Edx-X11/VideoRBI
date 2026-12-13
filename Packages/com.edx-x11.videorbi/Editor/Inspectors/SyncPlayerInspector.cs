@@ -31,6 +31,7 @@ namespace RBI
         SerializedProperty defaultLockedProperty;
         SerializedProperty loopProperty;
         SerializedProperty retryOnErrorProperty;
+        SerializedProperty maxRetriesProperty;
         SerializedProperty autoFailbackAVProProperty;
         SerializedProperty holdLoadedVideosProperty;
 
@@ -62,6 +63,7 @@ namespace RBI
         static readonly GUIContent labelDefaultLocked = new GUIContent("Default Locked", "Whether player controls are locked to master and instance owner by default.");
         static readonly GUIContent labelLoop = new GUIContent("Loop", "Automatically loop track when finished.");
         static readonly GUIContent labelRetry = new GUIContent("Retry on Error", "Whether to keep playing the same URL if an error occurs.");
+        static readonly GUIContent labelMaxRetries = new GUIContent("Max Retries", "How many times to retry a link that won't play before giving up and showing \"Couldn't play this link\". Livestream links (Twitch, VRCDN, rtmp, rtsp, .m3u8) keep waiting for the stream to come up. 0 keeps retrying forever.");
         static readonly GUIContent labelFailover = new GUIContent("Auto Failover to AVPro", "If AVPro component is available and enabled, automatically fail back to AVPro when auto mode failed under certain conditions to play in video mode.");
         static readonly GUIContent labelHoldVideos = new GUIContent("Hold Loaded Videos", "Preload videos, but do not start playing them until prompted by an external signal.");
         static readonly GUIContent labelDefaultSource = new GUIContent("Default Video Source", "The video source that should be active by default, or auto to let the player determine on a per-URL basis.");
@@ -96,6 +98,7 @@ namespace RBI
             defaultLockedProperty = serializedObject.FindProperty(nameof(SyncPlayer.defaultLocked));
             loopProperty = serializedObject.FindProperty(nameof(SyncPlayer.loop));
             retryOnErrorProperty = serializedObject.FindProperty(nameof(SyncPlayer.retryOnError));
+            maxRetriesProperty = serializedObject.FindProperty(nameof(SyncPlayer.maxRetries));
             autoFailbackAVProProperty = serializedObject.FindProperty(nameof(SyncPlayer.autoFailbackToAVPro));
             holdLoadedVideosProperty = serializedObject.FindProperty(nameof(SyncPlayer.holdLoadedVideos));
 
@@ -200,6 +203,14 @@ namespace RBI
             EditorGUILayout.PropertyField(defaultLockedProperty, labelDefaultLocked);
             EditorGUILayout.PropertyField(loopProperty, labelLoop);
             EditorGUILayout.PropertyField(retryOnErrorProperty, labelRetry);
+            if (retryOnErrorProperty.boolValue)
+            {
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(maxRetriesProperty, labelMaxRetries);
+                if (maxRetriesProperty.intValue < 0)
+                    maxRetriesProperty.intValue = 0;
+                EditorGUI.indentLevel--;
+            }
             EditorGUILayout.PropertyField(autoFailbackAVProProperty, labelFailover);
             EditorGUILayout.PropertyField(holdLoadedVideosProperty, labelHoldVideos);
 

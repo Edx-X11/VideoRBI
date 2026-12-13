@@ -715,6 +715,7 @@ namespace RBI
             if (_usingTrace) _DebugTrace("Resync");
             if (_resyncProbing)
                 return;
+            _ResetRetries();
 
             if (!_CanResyncBySeeking())
             {
@@ -965,6 +966,7 @@ namespace RBI
             _syncUrlSourceIndex = urlSourceIndex;
             _syncVideoNumber += isOwner ? 1 : 2;
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
             _syncOwnerPlaying = false;
             _syncOwnerPaused = false;
             _skipAdvanceNextTrack = false;
@@ -1290,6 +1292,7 @@ namespace RBI
             if (_usingTrace) _DebugTrace("Event OnVideoStart");
 
             _videoReady = false;
+            _ResetRetries();
 
             if (Networking.IsOwner(gameObject))
             {
@@ -1579,9 +1582,18 @@ namespace RBI
 
                 if (_usingDebug) _DebugLog($"Error retry action: {action}");
 
+                // A stream that ended keeps waiting to come back; any other link gets a few tries, then stops on the error.
+                bool endOfStream = videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream;
+                bool giveUp = action == VideoErrorAction.Retry && !endOfStream && !_AllowRetry(_syncUrl);
+                if (giveUp && _usingDebug) _DebugLog($"Giving up on this link after {retryCount} retries");
+
                 _UpdateHandlers(EVENT_VIDEO_STATE_UPDATE);
 
-                if (action == VideoErrorAction.Retry)
+                if (giveUp)
+                {
+                    // Stay on the error screen until someone loads something else or presses resync.
+                }
+                else if (action == VideoErrorAction.Retry)
                     _StartVideoLoadDelay(retryTimeout);
                 else if (action == VideoErrorAction.Advance)
                     _ConditionalPlayNext(retryTimeout);
@@ -1614,7 +1626,9 @@ namespace RBI
                         fallbackSourceOverride = streamFallback ? VideoSource.VIDEO_SOURCE_AVPRO : VideoSource.VIDEO_SOURCE_UNITY;
                     }
 
-                    if (action == VideoErrorAction.Advance || action == VideoErrorAction.Retry)
+                    bool endOfStream = videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream;
+                    if (action == VideoErrorAction.Advance
+                        || (action == VideoErrorAction.Retry && (endOfStream || _AllowRetry(_syncUrl))))
                         _StartVideoLoadDelay(retryTimeout);
                 }
 
@@ -1842,6 +1856,7 @@ namespace RBI
                 urlInfoResolver._ResolveInfo(_syncUrl);
 
             _loadedVideoNumber = _syncVideoNumber;
+            _ResetRetries();
             _UpdateLastUrl();
 
             if (LocalPlaybackValid)

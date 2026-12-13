@@ -13,6 +13,7 @@ The main player. Select its root object to see these options.
 | URL Info Resolver | Looks up and remembers titles and authors for URLs. |
 | Loop | Starts the track again when it ends. |
 | Retry on Error | Keeps trying the same URL after an error. |
+| Max Retries | How many times to retry a link that won't play, then stop and show **Couldn't play this link** (default 3). Livestream links (Twitch, VRCDN, rtmp, rtsp, .m3u8) keep waiting for the stream to come up. 0 keeps retrying forever. |
 | Auto Failover to AVPro | If the automatic source fails in some cases, tries AVPro instead. |
 | Hold Loaded Videos | Loads videos but waits for a signal from another component before playing. |
 | Default Video Source | Which video source to start with, or Auto to choose per URL. |
