@@ -309,11 +309,13 @@ namespace RBI
         {
             titleStyle = null;
             EditorApplication.playModeStateChanged += ResetStyles;
+            VideoRbiUpdateChecker.Checked += Repaint;
         }
 
         void OnDisable()
         {
             EditorApplication.playModeStateChanged -= ResetStyles;
+            VideoRbiUpdateChecker.Checked -= Repaint;
         }
 
         // Unity drops the pictures behind cached styles when Play mode starts or stops, so build them again.
@@ -356,6 +358,9 @@ namespace RBI
             GUILayout.EndHorizontal();
             GUILayout.Label("A video player for VRChat worlds, in E_DX Rose.", smallStyle);
             GUILayout.Space(10);
+
+            if (VideoRbiUpdateChecker.UpdateAvailable)
+                UpdateCard(version);
 
             // Scene status
             int inScene = PlayersInScene();
@@ -433,10 +438,56 @@ namespace RBI
             });
 
             GUILayout.Space(8);
+            UpdateFooter();
             GUILayout.Label("Open this again any time from the VideoRBI menu at the top of Unity.", smallStyle);
 
             GUILayout.EndVertical();
             EditorGUILayout.EndScrollView();
+        }
+
+        void UpdateCard(string installed)
+        {
+            Card(() =>
+            {
+                GUILayout.Label($"VideoRBI {VideoRbiUpdateChecker.LatestVersion} is out", headStyle);
+                GUILayout.Label($"You have {installed}. To update, open the VRChat Creator Companion, choose this project under " +
+                    "<b>Manage Project</b>, and update <b>VideoRBI</b> and <b>CommonRBI</b>.", bodyStyle);
+                GUILayout.Space(4);
+                GUILayout.BeginHorizontal();
+                Color old = GUI.backgroundColor;
+                GUI.backgroundColor = Bloom0;
+                if (GUILayout.Button("See what's new", buttonStyle))
+                    VideoRbiUpdateChecker.OpenLatest();
+                GUI.backgroundColor = Night3;
+                if (GUILayout.Button("Skip this version", buttonStyle))
+                    VideoRbiUpdateChecker.SkipLatest();
+                GUI.backgroundColor = old;
+                GUILayout.EndHorizontal();
+            });
+            GUILayout.Space(6);
+        }
+
+        void UpdateFooter()
+        {
+            GUILayout.BeginHorizontal();
+            string status;
+            if (VideoRbiUpdateChecker.IsChecking)
+                status = "Checking for updates…";
+            else if (VideoRbiUpdateChecker.LastChecked is System.DateTime last)
+                status = "Checked for updates " + last.ToLocalTime().ToString("d MMM, HH:mm") +
+                    (VideoRbiUpdateChecker.UpdateAvailable ? "." : ": you're up to date.");
+            else
+                status = VideoRbiUpdateChecker.AutoEnabled ? "Not checked for updates yet." : "Automatic update checks are off.";
+            if (VideoRbiUpdateChecker.LastChecked.HasValue && !VideoRbiUpdateChecker.IsChecking && !VideoRbiUpdateChecker.UpdateAvailable
+                && VideoRbiUpdateChecker.Compare(VideoRbiUpdateChecker.LatestVersion, PackageVersion()) > 0)
+                status = $"Checked for updates. You skipped {VideoRbiUpdateChecker.LatestVersion}.";
+            GUILayout.Label(status, smallStyle);
+            GUILayout.FlexibleSpace();
+            using (new EditorGUI.DisabledScope(VideoRbiUpdateChecker.IsChecking))
+                if (GUILayout.Button("Check now", EditorStyles.miniButton, GUILayout.ExpandWidth(false)))
+                    VideoRbiUpdateChecker.Check(true);
+            GUILayout.EndHorizontal();
+            GUILayout.Space(2);
         }
 
         void Card(System.Action body)
