@@ -83,7 +83,9 @@ namespace RBI
                         {
                             if (primaryUrls[i] != null && primaryUrls[i].Get() == url.Get())
                             {
-                                match = dependentUrls[i];
+                                // The two lists should line up, but don't read past the end if one is shorter
+                                if (Utilities.IsValid(dependentUrls) && i < dependentUrls.Length)
+                                    match = dependentUrls[i];
                                 break;
                             }
                         }

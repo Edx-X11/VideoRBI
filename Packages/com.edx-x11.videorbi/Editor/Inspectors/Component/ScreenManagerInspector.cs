@@ -378,7 +378,8 @@ namespace RBI
 
             // Keep every screen list's companion lists the same length as the list itself. Scenes where they got out
             // of step crashed the screen manager in VRChat and this inspector.
-            bool fitted = MatchArraySize(nameof(ScreenManager.materialPropertyList), nameof(ScreenManager.materialUpdateList));
+            bool fitted = MatchArraySize(nameof(ScreenManager.screenMaterialIndex), nameof(ScreenManager.screenMesh));
+            fitted |= MatchArraySize(nameof(ScreenManager.materialPropertyList), nameof(ScreenManager.materialUpdateList));
             foreach (string companion in new[] { nameof(ScreenManager.propMaterialOverrideList), nameof(ScreenManager.propMaterialIndexList), nameof(ScreenManager.propPropertyList) })
                 fitted |= MatchArraySize(companion, nameof(ScreenManager.propMeshList));
             foreach (string companion in new[] { nameof(ScreenManager.renderOutMatProps), nameof(ScreenManager.renderOutSize), nameof(ScreenManager.renderOutTargetAspect),

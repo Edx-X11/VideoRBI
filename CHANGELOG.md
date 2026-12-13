@@ -1,18 +1,55 @@
 # Changelog
 
-## Unreleased
+## VideoRBI 1.1.0-Smirr
 
-- **Livestreams in Unity's Play mode:** instead of a red Unity error (`WindowsVideoMedia error 0xc00d36c4`), the controls
-  show *Livestreams play in VRChat only: use Build & Test* and the Console explains why. The player doesn't keep
-  retrying. This also works when another package (such as USharpVideo) resolves links in the editor.
-- **Stream player in Play mode:** clearer message (*Streams play in VRChat only: use Build & Test*) plus a Console warning.
-- **Privacy:** the editor no longer prints resolved video links in full (they contain your IP address), only the site.
-- **Fixed: screens stuck on the logo.** If a Screen Manager's screen lists got out of step (for example after adding
-  screens), it crashed in VRChat (`ScreenManager.cs(1567): … SystemObjectArray.__Get…`) and every screen stayed on the
-  logo while the sound played. It now pads the lists itself and logs a warning, and the inspector repairs them when you
-  select the Screen Manager (save the scene afterwards). The inspector no longer throws `IndexOutOfRangeException` either.
-- **Fixed:** property-block screens with no texture property weren't skipped, because the check looked at the wrong name.
+> Smarter resync, event screens, and a few gremlins sent packing
+
+**New**
+
+- **Smarter resync:** when a video is playing fine and only out of time, resync jumps straight to where everyone else
+  is. It only reloads when the video is actually stuck, broken or a livestream, and a reload carries on from the
+  current spot instead of going back to the start. The controls say what happened ("Resynced", "Reloading video…").
+- **Event players:** **VideoRBI > Add Event Player** builds a **Club Wall**, **Event Stage** or **Lounge** from the Sync
+  Video Player, with crowd pads, mirrored side screens, a Now Playing banner and per-person queue limits.
+- **Themes:** **VideoRBI > Theme** switches a project between E_DX Rose (the default) and neutral Black or Gray, and
+  re-skins players, screens, the idle logo and the audio ring.
+- **Trusted Sites Only** (off by default): refuses links from sites outside VRChat's trusted list plus any extra sites
+  you add. Every viewer checks the link themselves, so nobody can use the player to grab viewers' IP addresses.
+- **Gives up on broken links:** after 3 retries a link that won't play stops on *Couldn't play this link* instead of
+  retrying forever. Livestreams keep waiting for the stream to come up. Change it with **Max Retries**.
+- **Livestreams in Unity's Play mode:** instead of a red Unity error (`WindowsVideoMedia error 0xc00d36c4`), the
+  controls show *Livestreams play in VRChat only: use Build & Test* and the Console explains why. This also works when
+  another package (such as USharpVideo) resolves links in the editor. Picking the Stream player in Play mode gets a
+  clearer message too.
 - **Wiki:** a new FAQ page.
+
+**Fixed**
+
+- **Screens stuck on the logo while the sound played.** Adding side screens with an event player left one of the
+  Screen Manager's lists a step short, which crashed it in VRChat (`ScreenManager.cs(1567)`). Event players now keep
+  every list in step, the Screen Manager repairs short lists itself (with a warning), and selecting it in Unity
+  repairs and saves them. The inspector no longer throws `IndexOutOfRangeException`.
+- The same kind of crash can't happen in the URL Remapper, Dependent Source or Audio Fade Zone any more if one of
+  their lists is shorter than another.
+- **Basic Sync Video Player, Play Next:** it checked one track but played another. It now plays the track it checked,
+  and only someone allowed to control the player can move the playlist on.
+- **Trusted Sites Only:** a link with a backslash, like `https://bad.example\@www.youtube.com`, could pass as YouTube.
+- **Resync** no longer jumps to the start when a video's length isn't known yet, and the Basic Sync Video Player
+  doesn't seek in the last 2 seconds (where AVPro can trip over a seek).
+- **Audio Fade Zone:** an inner and outer radius of the same size no longer breaks the volume.
+- Screens set up with material property blocks skipped the wrong check when they had no texture property.
+
+**Privacy**
+
+- The editor no longer prints resolved video links in full, because they contain your IP address. It logs the site only.
+
+**CommonRBI**
+
+- New `UtilityRBI.ArrayAtLeast` helper: grows a list (or makes a missing one) so it can be read safely in Udon.
+
+## CommonRBI 1.1.0
+
+- 
 
 ## VideoRBI 1.0.0-Dreich
 

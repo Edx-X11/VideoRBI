@@ -299,6 +299,8 @@ namespace RBI
             p.screens.propMeshList = Grow(p.screens.propMeshList, mr);
             p.screens.propMaterialOverrideList = GrowInt(p.screens.propMaterialOverrideList, n);
             p.screens.propMaterialIndexList = GrowInt(p.screens.propMaterialIndexList, n);
+            // All four lists must stay the same length: a short property map list crashed the Screen Manager in VRChat
+            p.screens.propPropertyList = GrowMap(p.screens.propPropertyList, n);
             Record(p.screens);
         }
 
@@ -318,6 +320,16 @@ namespace RBI
             for (int i = 0; i < count; i++)
                 grown[i] = list != null && i < list.Length ? list[i] : 0;
             grown[count] = list != null && list.Length > 0 ? list[0] : 0;
+            return grown;
+        }
+
+        // Grows the per-screen property map list to match, copying the main screen's map.
+        static ScreenPropertyMap[] GrowMap(ScreenPropertyMap[] list, int count)
+        {
+            ScreenPropertyMap[] grown = new ScreenPropertyMap[count + 1];
+            for (int i = 0; i < count; i++)
+                grown[i] = list != null && i < list.Length ? list[i] : null;
+            grown[count] = list != null && list.Length > 0 ? list[0] : null;
             return grown;
         }
 

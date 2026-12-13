@@ -90,6 +90,10 @@ public static class URLUtil
         int end = u.Length;
         int cut = u.IndexOf("/");
         if (cut >= 0 && cut < end) end = cut;
+        // Some video backends treat a backslash like "/": "https://bad.example\@www.youtube.com" goes to bad.example,
+        // so the site part must end there too, or such a link would pass as YouTube.
+        cut = u.IndexOf("\\");
+        if (cut >= 0 && cut < end) end = cut;
         cut = u.IndexOf("?");
         if (cut >= 0 && cut < end) end = cut;
         cut = u.IndexOf("#");

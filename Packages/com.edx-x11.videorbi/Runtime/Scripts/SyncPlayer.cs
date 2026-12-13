@@ -767,6 +767,12 @@ namespace RBI
         void _ResyncBySeeking()
         {
             float duration = videoMux.VideoDuration;
+            if (duration <= 0 || float.IsInfinity(duration) || float.IsNaN(duration))
+            {
+                // No usable length yet: a jump would go to the start, so reload at the owner's position instead
+                _ResyncByReloading();
+                return;
+            }
             float target = Mathf.Clamp(_GetTargetTime(0) + localOffset, 0f, duration);
             float off = videoMux.VideoTime - target;
 

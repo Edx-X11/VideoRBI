@@ -55,10 +55,23 @@ namespace RBI
         {
             ruleLookup = new DataDictionary();
 
+            // Every rule list lines up with the reference list. Make sure none is shorter (or missing), because reading
+            // past the end of one would halt the remapper and every video load that goes through it.
+            referenceUrls = (VRCUrl[])UtilityRBI.ArrayAtLeast(referenceUrls, 0, typeof(VRCUrl));
             int count = referenceUrls.Length;
-            applyPC = (bool[])UtilityRBI.ArrayMinSize(applyPC, count, typeof(bool));
-            applyQuest = (bool[])UtilityRBI.ArrayMinSize(applyQuest, count, typeof(bool));
-            applyIOS = (bool[])UtilityRBI.ArrayMinSize(applyIOS, count, typeof(bool));
+            remappedUrls = (VRCUrl[])UtilityRBI.ArrayAtLeast(remappedUrls, count, typeof(VRCUrl));
+            platformRule = (bool[])UtilityRBI.ArrayAtLeast(platformRule, count, typeof(bool));
+            sourceTypeRule = (bool[])UtilityRBI.ArrayAtLeast(sourceTypeRule, count, typeof(bool));
+            latencyRule = (bool[])UtilityRBI.ArrayAtLeast(latencyRule, count, typeof(bool));
+            resolutionRule = (bool[])UtilityRBI.ArrayAtLeast(resolutionRule, count, typeof(bool));
+            audioProfileRule = (bool[])UtilityRBI.ArrayAtLeast(audioProfileRule, count, typeof(bool));
+            customRule = (bool[])UtilityRBI.ArrayAtLeast(customRule, count, typeof(bool));
+            sourceResolutions = (int[])UtilityRBI.ArrayAtLeast(sourceResolutions, count, typeof(int));
+            audioProfiles = (string[])UtilityRBI.ArrayAtLeast(audioProfiles, count, typeof(string));
+            customTests = (BasicTest[])UtilityRBI.ArrayAtLeast(customTests, count, typeof(UdonBehaviour));
+            applyPC = (bool[])UtilityRBI.ArrayAtLeast(applyPC, count, typeof(bool));
+            applyQuest = (bool[])UtilityRBI.ArrayAtLeast(applyQuest, count, typeof(bool));
+            applyIOS = (bool[])UtilityRBI.ArrayAtLeast(applyIOS, count, typeof(bool));
 
             for (int i = 0; i < referenceUrls.Length; i++)
             {
@@ -155,7 +168,10 @@ namespace RBI
 
                     if (videoSource != null)
                     {
-                        if (sourceTypeRule[i] && videoSource.VideoSourceType != (int)sourceTypes[i])
+                        // (VideoRBI's own enum lists can't be resized in Udon, so check their length here instead)
+                        if (sourceTypeRule[i] && (!Utilities.IsValid(sourceTypes) || i >= sourceTypes.Length || videoSource.VideoSourceType != (int)sourceTypes[i]))
+                            continue;
+                        if (latencyRule[i] && (!Utilities.IsValid(sourceLatencies) || i >= sourceLatencies.Length))
                             continue;
                         if (latencyRule[i] && (videoSource.lowLatency ? VideoSourceLatency.LowLatency : VideoSourceLatency.Standard) != sourceLatencies[i])
                             continue;

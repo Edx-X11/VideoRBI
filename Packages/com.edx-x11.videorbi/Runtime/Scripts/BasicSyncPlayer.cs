@@ -204,8 +204,21 @@ namespace RBI
             }
 
             float duration = _currentPlayer.GetDuration();
+            if (duration <= 0 || float.IsInfinity(duration) || float.IsNaN(duration))
+            {
+                // No usable length yet: a jump would go to the start, so reload instead
+                _ResyncByReloading();
+                return;
+            }
             float target = Mathf.Clamp((float)Networking.GetServerTimeInSeconds() - _syncVideoStartNetworkTime, 0f, duration);
             float off = _currentPlayer.GetTime() - target;
+
+            // In the last couple of seconds AVPro can trip over a seek; the video is about to end anyway.
+            if (duration - target < 2 || duration - _currentPlayer.GetTime() < 2)
+            {
+                lastResyncMessage = "Already in sync";
+                return;
+            }
             _currentPlayer.SetTime(target);
             _lastSyncTime = Time.realtimeSinceStartup;
             lastResyncMessage = Mathf.Abs(off) < 0.25f ? "Already in sync" : "Resynced";
@@ -330,12 +343,17 @@ namespace RBI
                 for (int i = 0; i < length; i++)
                 {
                     int index = (_syncPlaylistIndex + i + 1) % length;
-                    VRCUrl url = _syncPlaylist[i];
+                    VRCUrl url = _syncPlaylist[index];
                     if (Utilities.IsValid(url) && url.ToString() != "")
                     {
-                        _syncPlaylistIndex = index;
-                        RequestSerialization();
+                        // Only the owner (or someone allowed to take over) may move the playlist on
+                        bool isOwner = Networking.IsOwner(gameObject);
+                        if (!isOwner && !_CanTakeControl())
+                            return;
+                        if (!isOwner)
+                            Networking.SetOwner(Networking.LocalPlayer, gameObject);
 
+                        _syncPlaylistIndex = index;
                         _PlayVideo(url);
                         return;
                     }
