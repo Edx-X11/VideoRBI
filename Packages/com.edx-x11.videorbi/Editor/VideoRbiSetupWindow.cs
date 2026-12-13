@@ -43,16 +43,16 @@ namespace RBI
         {
             new PlayerChoice {
                 title = "Sync Video Player",
-                about = "Everyone in the instance watches the same video. Comes with a screen, controls, playlist and queue. Start here.",
+                about = "Everyone in the instance watches the same video. Comes with a screen, controls, a queue, and 1080p AVPro (low-latency) and Unity video sources. Start here.",
                 path = PrefabRoot + "/Sync Video Player.prefab",
                 recommended = true },
             new PlayerChoice {
                 title = "Sync Video Player (full)",
-                about = "The synced player with every optional part already wired up: audio profiles, URL remapper, access control.",
+                about = "The same synced player with more quality options: AVPro at 1080p, 720p and 360p (normal and low-latency), Unity at 720p and 360p, and the ARC 5.1 surround audio profile. Lets people on slow internet pick a lower quality.",
                 path = PrefabRoot + "/Other Video Players/Sync Video Player Full.prefab" },
             new PlayerChoice {
                 title = "Basic Sync Video Player",
-                about = "A small synced player with just a screen and a URL box. Good for side rooms.",
+                about = "A smaller, simpler synced player: a screen and one control bar with a URL box, stop, sync, lock and volume. Good for side rooms.",
                 path = PrefabRoot + "/Other Video Players/Basic Sync Video Player.prefab" },
             new PlayerChoice {
                 title = "Local Video Player (AVPro)",
