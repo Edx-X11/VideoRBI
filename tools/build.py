@@ -16,7 +16,7 @@ LISTING_URL = f"{PAGES}/vpm.json"
 PACKAGES = ["com.edx-x11.commonrbi", "com.edx-x11.videorbi"]
 LISTING = {
     "name": "VideoRBI by E_DX",
-    "id": "com.edx-x11.vpm",
+    "id": "com.edx-x11.videorbi.vpm",
     "url": LISTING_URL,
     "author": "E_DX (Edx-X11)",
 }
