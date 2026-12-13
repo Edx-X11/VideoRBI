@@ -53,7 +53,7 @@ On local players, resync reloads the video and carries on from the same spot.
 
 | Option | What it does |
 |---|---|
-| Trusted Sites Only | Off by default. When on, the player only plays links from sites on VRChat's trusted list (YouTube, Twitch, VRCDN, Vimeo, SoundCloud, Mixcloud, Facebook, NicoNico, Youku, Hyperbeam, Topaz Chat) plus your extra sites. Anything else shows **This site isn't allowed here**. |
+| Trusted Sites Only | Off by default. When on, the player only plays links from sites on [VRChat's video player allowlist](https://creators.vrchat.com/worlds/udon/video-players/www-whitelist) plus your extra sites: YouTube, Twitch, VRCDN, Vimeo, SoundCloud, Mixcloud, Facebook, NicoNico, Youku, Hyperbeam and Topaz Chat, and the Google Video and Akamai servers videos stream from. Anything else shows **This site isn't allowed here**. The list is VRChat's as of December 2026; if VRChat adds a site, add it to Extra Allowed Sites until VideoRBI updates. |
 | Extra Allowed Sites | Your own video hosts. `example.com` also covers its subdomains, like `videos.example.com`. |
 
 **Why turn it on:** anyone who can paste a link could point the player at a server they run. Every viewer with

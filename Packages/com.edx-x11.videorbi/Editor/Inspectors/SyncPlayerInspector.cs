@@ -229,7 +229,7 @@ namespace RBI
                 EditorGUILayout.PropertyField(extraAllowedSitesProperty, labelExtraSites, true);
                 EditorGUI.indentLevel--;
                 EditorGUILayout.HelpBox("Links from other sites are refused on every viewer's player, before anything connects to them. " +
-                    "VRChat's trusted list: YouTube, Twitch, VRCDN, Vimeo, SoundCloud, Mixcloud, Facebook, NicoNico, Youku, Hyperbeam, Topaz Chat.", MessageType.Info);
+                    "VRChat's trusted list (December 2026): YouTube, Twitch, VRCDN, Vimeo, SoundCloud, Mixcloud, Facebook, NicoNico, Youku, Hyperbeam, Topaz Chat, and the Google Video and Akamai servers videos stream from.", MessageType.Info);
             }
 
             EditorGUILayout.Space();
