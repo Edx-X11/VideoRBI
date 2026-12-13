@@ -55,7 +55,7 @@ jobs:
           v = os.environ["VERSION"]
           text = open("CHANGELOG.md", encoding="utf-8").read()
           def find(title):
-              return re.search(r'^## ' + re.escape(title) + r'(?:-([A-Z][A-Za-z]*))?\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+              return re.search(r'^## ' + re.escape(title) + r'(?:-([^\W\d_]+))?\n(.*?)(?=^## |\Z)', text, re.M | re.S)
           def section(title):
               m = find(title)
               return m.group(2).strip() if m else None

@@ -26,11 +26,11 @@ VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 
 
 def has_section(log, product, version):
-    return re.search(rf'^## {product} {re.escape(version)}(?:-[A-Z][A-Za-z]*)?$', log, re.M) is not None
+    return re.search(rf'^## {product} {re.escape(version)}(?:-[^\W\d_]+)?$', log, re.M) is not None
 
 
 def next_name(log):
-    used = set(re.findall(r'^## VideoRBI \d+\.\d+\.\d+-([A-Z][A-Za-z]*)$', log, re.M))
+    used = set(re.findall(r'^## VideoRBI \d+\.\d+\.\d+-([^\W\d_]+)$', log, re.M))
     for line in read(NAMES).splitlines():
         name = line.split("|")[0].strip()
         if name and not name.startswith("#") and name not in used:
@@ -103,7 +103,8 @@ def main():
             sys.exit("VideoRBI's package.json doesn't list CommonRBI")
         write(VRBI, text)
 
-    name = re.sub(r"[^A-Za-z]", "", args.name).capitalize() or next_name(read(CHANGELOG))
+    typed = re.sub(r"[\W\d_]", "", args.name)
+    name = (typed[:1].upper() + typed[1:]) if typed else next_name(read(CHANGELOG))
     label = f"{new_v}-{name}" if name else new_v
 
     panel = read(PANEL)

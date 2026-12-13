@@ -1,14 +1,588 @@
-# Release names: Scots weather words, used in order, shown as <version>-<Name> (e.g. 1.1.0-Haar). One word each. Prepare Release picks the first one not already in
-# CHANGELOG.md unless you type your own. Add more at the bottom any time.
-Dreich      | grey, damp and gloomy
-Smirr       | fine, drifting drizzle
-Haar        | cold sea fog rolling in
-Blatter     | a heavy, rattling downpour
-Gloaming    | the soft light at dusk
-Snell       | a biting cold wind
-Drookit     | soaked right through
-Skiff       | a quick light shower
-Thunner     | thunder
-Plowter     | splashing about in puddles
-Mochie      | warm, close and muggy
-Gowkstorm   | a short spring storm
+# Release names, shown as <version>-<Name> (e.g. 1.1.0-Haar). Prepare Release takes the first one not already
+# in CHANGELOG.md unless you type your own. S = Scots, G = Scottish Gaelic. One word each; add more any time.
+# 585 names.
+Dreich        | S | grey, damp and gloomy
+Smirr         | S | fine, drifting drizzle
+Haar          | S | cold sea fog rolling in
+Blatter       | S | a heavy, rattling downpour
+Gloaming      | S | the soft light at dusk
+Snell         | S | a biting cold wind
+Drookit       | S | soaked right through
+Skiff         | S | a quick light shower
+Thunner       | S | thunder
+Plowter       | S | splashing about in puddles
+Mochie        | S | warm, close and muggy
+Gowkstorm     | S | a short spring storm
+Onding        | S | a heavy fall of rain or snow
+Ceò           | G | mist
+Feuchter      | S | a light fall of snow
+Ceathach      | G | fog
+Flindrikin    | S | a light snow shower
+Ceòthran      | G | drizzle
+Yowdendrift   | S | snow driven by the wind
+Uisge         | G | water, rain
+Spindrift     | S | spray or snow blown off the top
+Sneachd       | G | snow
+Cranreuch     | S | hoarfrost
+Gaoth         | G | wind
+Thowe         | S | a thaw
+Fras          | G | a shower
+Weet          | S | wet, rain
+Stoirm        | G | a storm
+Drouth        | S | dry weather; a thirst
+Gaillionn     | G | a tempest
+Caller        | S | fresh and cool
+Tàirneanach   | G | thunder
+Stour         | S | dust, flying spray
+Dealanach     | G | lightning
+Sough         | S | the sigh of the wind
+Reothadh      | G | frost
+Glaur         | S | soft mud
+Deigh         | G | ice
+Mirk          | S | darkness
+Sìde          | G | weather
+Gloamin       | S | dusk
+Aimsir        | G | weather; time
+Daw           | S | dawn
+Soirbheas     | G | a fair breeze
+Simmer        | S | summer
+Grian         | G | sun
+Hairst        | S | harvest; autumn
+Gealach       | G | moon
+Yule          | S | Christmas
+Rionnag       | G | star
+Hogmanay      | S | New Year's Eve
+Reul          | G | star
+Yestreen      | S | last night
+Speur         | G | sky
+Themorn       | S | tomorrow
+Adhar         | G | air, sky
+Syne          | S | since, ago
+Dorcha        | G | dark
+Yince         | S | once
+Solas         | G | light
+Lowe          | S | a flame, a glow
+Teine         | G | fire
+Gleid         | S | a spark, an ember
+Lasair        | G | a flame
+Licht         | S | light
+Èibhleag      | G | an ember
+Nicht         | S | night
+Madainn       | G | morning
+Ingle         | S | a fireside
+Feasgar       | G | evening
+Lum           | S | a chimney
+Oidhche       | G | night
+Coorie        | S | to snuggle in
+Latha         | G | day
+Couthy        | S | homely and pleasant
+Camhanaich    | G | dawn
+Canty         | S | cheerful, lively
+Duibhre       | G | shade, twilight
+Cantie        | S | cheerful
+Earrach       | G | spring
+Blythe        | S | happy
+Samhradh      | G | summer
+Bonnie        | S | pretty
+Foghar        | G | autumn
+Braw          | S | fine, great
+Geamhradh     | G | winter
+Brawly        | S | very well
+Dùdlachd      | G | the depth of winter
+Douce         | S | gentle, sensible
+Samhain       | G | Halloween; November
+Sonsie        | S | jolly, good-natured
+Bealltainn    | G | May Day
+Gallus        | S | bold and cheeky
+Lùnastal      | G | August; Lammas
+Gleg          | S | quick, sharp
+Nollaig       | G | Christmas
+Trig          | S | neat, smart
+Callainn      | G | New Year
+Snod          | S | neat and tidy
+Cridhe        | G | heart
+Tosh          | S | neat, trim
+Anam          | G | soul
+Wabbit        | S | worn out
+Gaol          | G | love
+Dowie         | S | sad, dull
+Gràdh         | G | love
+Drumlie       | S | muddy, gloomy
+Sìth          | G | peace
+Thrawn        | S | stubborn
+Dòchas        | G | hope
+Crabbit       | S | grumpy
+Fàilte        | G | welcome
+Dour          | S | stern
+Slàinte       | G | health; cheers
+Canny         | S | careful, shrewd
+Ciùin         | G | calm
+Fey           | S | otherworldly
+Sàmhach       | G | quiet
+Eldritch      | S | eerie, unearthly
+Àlainn        | G | beautiful
+Kenspeckle    | S | easily recognised
+Bòidheach     | G | pretty
+Wersh         | S | bitter, tasteless
+Brèagha       | G | lovely
+Fushionless   | S | weak, insipid
+Mòr           | G | big
+Shilpit       | S | thin and puny
+Beag          | G | small
+Jaggy         | S | prickly
+Dubh          | G | black
+Shoogly       | S | wobbly
+Bàn           | G | fair, white
+Tapsalteerie  | S | upside down
+Geal          | G | white
+Throughither  | S | in a mess
+Gorm          | G | blue
+Glaikit       | S | daft-looking
+Dearg         | G | red
+Feart         | S | afraid
+Uaine         | G | green
+Heich         | S | high
+Buidhe        | G | yellow
+Laigh         | S | low
+Liath         | G | grey-blue
+Lang          | S | long
+Glas          | G | grey-green
+Auld          | S | old
+Donn          | G | brown
+Cauld         | S | cold
+Corcair       | G | purple
+Sair          | S | sore
+Ròs           | G | rose
+Saft          | S | soft
+Dìleas        | G | loyal
+Muckle        | S | big
+Misneach      | G | courage
+Mickle        | S | a lot
+Neart         | G | strength
+Wee           | S | small
+Saorsa        | G | freedom
+Gey           | S | very
+Ceòl          | G | music
+Weel          | S | well
+Òran          | G | song
+Guid          | S | good
+Bàrd          | G | poet
+Smeddum       | S | spirit, gumption
+Sgeul         | G | a story
+Gumption      | S | common sense
+Sgeulachd     | G | a tale
+Rammy         | S | a brawl
+Dàn           | G | a poem; fate
+Stramash      | S | an uproar
+Clàrsach      | G | a harp
+Carfuffle     | S | a fuss
+Pìob          | G | a pipe, bagpipes
+Collieshangie | S | a noisy row
+Fìdheall      | G | a fiddle
+Hirple        | S | to limp
+Port          | G | a tune; a harbour
+Dwam          | S | a daydream, a daze
+Pìobaireachd  | G | classical pipe music
+Scunner       | S | a dislike; to put off
+Beinn         | G | a mountain
+Swither       | S | to dither
+Gleann        | G | a glen
+Fash          | S | to bother
+Allt          | G | a stream
+Blether       | S | to chatter
+Abhainn       | G | a river
+Haver         | S | to talk nonsense
+Eas           | G | a waterfall
+Greet         | S | to cry
+Coire         | G | a corrie
+Girn          | S | to whine
+Creag         | G | a crag
+Keek          | S | to peek
+Cnoc          | G | a hill
+Stravaig      | S | to wander about
+Sgùrr         | G | a sharp peak
+Daunder       | S | to stroll
+Meall         | G | a rounded hill
+Dander        | S | a stroll
+Druim         | G | a ridge
+Hurl          | S | a ride
+Bealach       | G | a mountain pass
+Jink          | S | to dodge
+Linne         | G | a pool; a firth
+Footer        | S | to fiddle about
+Cuan          | G | the ocean
+Fankle        | S | a tangle
+Tràigh        | G | a beach
+Thole         | S | to put up with
+Eilean        | G | an island
+Ken           | S | to know
+Innis         | G | an island, a meadow
+Speir         | S | to ask
+Rubha         | G | a headland
+Lowp          | S | to leap
+Caolas        | G | a strait
+Skite         | S | to skid
+Camas         | G | a bay
+Scoosh        | S | to squirt
+Monadh        | G | hill country
+Clype         | S | to tell tales
+Machair       | G | grassy dunes by the shore
+Bide          | S | to stay
+Coille        | G | a wood
+Dicht         | S | to wipe
+Craobh        | G | a tree
+Howk          | S | to dig
+Darach        | G | an oak
+Hunker        | S | to squat down
+Beithe        | G | a birch
+Glower        | S | to scowl
+Giuthas       | G | a pine
+Chap          | S | to knock
+Caorann       | G | a rowan
+Birl          | S | to spin
+Seileach      | G | a willow
+Shoogle       | S | to shake
+Calltainn     | G | a hazel
+Jouk          | S | to duck
+Fraoch        | G | heather
+Sclim         | S | to climb
+Raineach      | G | bracken
+Steek         | S | to shut; a stitch
+Còinneach     | G | moss
+Wheesht       | S | hush
+Flùr          | G | a flower
+Skirl         | S | a shrill sound
+Sòbhrach      | G | a primrose
+Dirl          | S | to rattle, vibrate
+Neòinean      | G | a daisy
+Whummle       | S | to overturn
+Bileag        | G | a leaf, a petal
+Whigmaleerie  | S | a whim, a knick-knack
+Iolaire       | G | an eagle
+Cantrip       | S | a spell, a trick
+Fiadh         | G | a deer
+Glamourie     | S | enchantment
+Damh          | G | a stag
+Kittle        | S | to tickle; tricky
+Earb          | G | a roe deer
+Fykie         | S | fiddly
+Sionnach      | G | a fox
+Clishmaclaver | S | gossip
+Madadh        | G | a dog, a wolf
+Clash         | S | gossip
+Each          | G | a horse
+Hame          | S | home
+Caora         | G | a sheep
+Hoose         | S | house
+Gobhar        | G | a goat
+Bothy         | S | a hut
+Coineanach    | G | a rabbit
+Howff         | S | a favourite haunt
+Broc          | G | a badger
+Close         | S | a passage into a tenement
+Dòbhran       | G | an otter
+Pend          | S | an archway
+Ròn           | G | a seal
+Wynd          | S | a narrow lane
+Bradan        | G | a salmon
+Vennel        | S | an alley
+Breac         | G | a trout
+Causey        | S | a paved street
+Faoileag      | G | a seagull
+Kirk          | S | a church
+Gèadh         | G | a goose
+Mercat        | S | a market
+Eala          | G | a swan
+Tolbooth      | S | a town hall
+Fitheach      | G | a raven
+Clachan       | S | a hamlet
+Feannag       | G | a crow
+Toun          | S | a town, a farm
+Smeòrach      | G | a thrush
+Ferm          | S | a farm
+Uiseag        | G | a skylark
+Byre          | S | a cowshed
+Dreathan      | G | a wren
+Steading      | S | farm buildings
+Seillean      | G | a bee
+Dyke          | S | a wall
+Taigh         | G | a house
+Yett          | S | a gate
+Dachaigh      | G | home
+Dookit        | S | a dovecote
+Teallach      | G | a hearth
+Doocot        | S | a dovecote
+Cagailt       | G | a hearth
+Midden        | S | a rubbish heap
+Uinneag       | G | a window
+Kist          | S | a chest
+Doras         | G | a door
+Aumrie        | S | a cupboard
+Leabaidh      | G | a bed
+Press         | S | a cupboard
+Seòmar        | G | a room
+Swee          | S | a pot crane
+Leabhar       | G | a book
+Cruisie       | S | an old oil lamp
+Sgàthan       | G | a mirror
+Skep          | S | a straw beehive
+Coinneal      | G | a candle
+Creel         | S | a basket
+Lòchran       | G | a lantern
+Graip         | S | a garden fork
+Sgàilean      | G | a screen
+Poke          | S | a paper bag
+Telebhisean   | G | television
+Pirn          | S | a reel, a bobbin
+Dealbh        | G | a picture
+Quaich        | S | a two-handled cup
+Fuaim         | G | sound
+Spurtle       | S | a porridge stick
+Guth          | G | a voice
+Girdle        | S | a griddle
+Clàr          | G | a record, a disc
+Bunnet        | S | a cap
+Cluich        | G | to play
+Toorie        | S | the bobble on a hat
+Sruth         | G | a stream, a current
+Breeks        | S | trousers
+Beò           | G | alive; live
+Claes         | S | clothes
+Lìon          | G | a net, the web
+Sark          | S | a shirt
+Inneal        | G | a machine
+Semmit        | S | a vest
+Bruadar       | G | a dream
+Gansey        | S | a jumper
+Aisling       | G | a dream, a vision
+Peenie        | S | a pinafore
+Cuimhne       | G | memory
+Bauchles      | S | worn-out shoes
+Smuain        | G | a thought
+Baffies       | S | slippers
+Fìrinn        | G | truth
+Gutties       | S | plimsolls
+Sonas         | G | happiness
+Plaid         | S | a tartan wrap
+Gàire         | G | a laugh
+Tartan        | S | chequered cloth
+Spòrs         | G | fun
+Sporran       | S | a kilt purse
+Rathad        | G | a road
+Skelf         | S | a splinter
+Cala          | G | a harbour
+Chuckie       | S | a pebble
+Bàta          | G | a boat
+Stane         | S | a stone
+Seòl          | G | a sail
+Peerie        | S | a spinning top; small
+Stiùir        | G | a rudder
+Bool          | S | a marble
+Ràmh          | G | an oar
+Peever        | S | a hopscotch stone
+Tobar         | G | a well
+Girr          | S | a hoop
+Uaimh         | G | a cave
+Shinty        | S | a stick-and-ball game
+Dùn           | G | a fort
+Bonspiel      | S | a curling match
+Caisteal      | G | a castle
+Ceilidh       | S | a dance and music night
+Baile         | G | a town
+Strathspey    | S | a slow Scottish dance
+Cill          | G | a church
+Pibroch       | S | classical bagpipe music
+Cailleach     | G | the old woman of winter
+Chanter       | S | the melody pipe
+Bodach        | G | an old man; a spectre
+Sang          | S | a song
+Glaistig      | G | a water spirit
+Lilt          | S | a lively tune
+Ùruisg        | G | a hill spirit
+Puckle        | S | a small amount
+Sìthiche      | G | a fairy
+Pickle        | S | a little
+Bàrr          | G | a summit, a crop
+Hantle        | S | a good amount
+Fonn          | G | a tune; a mood
+Wheen         | S | a few
+Puirt         | G | mouth music
+Tait          | S | a tiny bit
+Luinneag      | G | a ditty
+Drap          | S | a drop
+Ruidhle       | G | a reel
+Dram          | S | a small drink
+Cuach         | G | a cup
+Piece         | S | a sandwich
+Cupa          | G | a cup
+Scran         | S | food
+Bonnach       | G | a bannock
+Neeps         | S | turnips
+Aran          | G | bread
+Tatties       | S | potatoes
+Mil           | G | honey
+Skirlie       | S | fried oatmeal
+Bainne        | G | milk
+Stovies       | S | potato stew
+Brochan       | G | porridge
+Clootie       | S | a cloth dumpling
+Cofaidh       | G | coffee
+Cranachan     | S | cream, oats and raspberries
+Tì            | G | tea
+Crowdie       | S | soft cheese
+Còmhradh      | G | a conversation
+Bannock       | S | a flat oatcake
+Naidheachd    | G | news
+Bridie        | S | a meat pastry
+Litir         | G | a letter
+Brose         | S | oatmeal and water
+Ainm          | G | a name
+Parritch      | S | porridge
+Cainnt        | G | speech
+Sowans        | S | oat-husk pudding
+Facal         | G | a word
+Kail          | S | kale, broth
+Cànan         | G | a language
+Kailyard      | S | a cabbage patch
+Comann        | G | a society
+Tablet        | S | a crumbly sweet
+Caraid        | G | a friend
+Rowie         | S | a buttery roll
+Gille         | G | a lad
+Butterie      | S | a buttery roll
+Nighean       | G | a girl
+Skink         | S | a fish soup
+Leanabh       | G | a child
+Partan        | S | a crab
+Seanair       | G | a grandfather
+Speldin       | S | a dried fish
+Seanmhair     | G | a grandmother
+Dulse         | S | edible seaweed
+Àite          | G | a place
+Tangle        | S | kelp
+Saoghal       | G | the world
+Buckie        | S | a whelk
+Tìr           | G | a land
+Spoot         | S | a razor clam
+Dùthaich      | G | a country
+Haddie        | S | a haddock
+Alba          | G | Scotland
+Sillock       | S | a young saithe
+Powan         | S | a freshwater fish
+Bubblyjock    | S | a turkey
+Puddock       | S | a frog
+Hoolet        | S | an owl
+Whaup         | S | a curlew
+Peesweep      | S | a lapwing
+Laverock      | S | a skylark
+Mavis         | S | a song thrush
+Merle         | S | a blackbird
+Craw          | S | a crow
+Corbie        | S | a raven
+Gled          | S | a kite
+Hoodie        | S | a hooded crow
+Speug         | S | a sparrow
+Stirk         | S | a young bullock
+Stot          | S | a bullock; to bounce
+Yowe          | S | a ewe
+Tup           | S | a ram
+Grumphie      | S | a pig
+Cuddy         | S | a donkey, a horse
+Baudrons      | S | a cat
+Maukin        | S | a hare
+Tod           | S | a fox
+Brock         | S | a badger
+Mowdiewart    | S | a mole
+Ettercap      | S | a spider
+Forkytail     | S | an earwig
+Midgie        | S | a midge
+Gowk          | S | a cuckoo; a fool
+Bumbee        | S | a bumblebee
+Selkie        | S | a seal that becomes human
+Kelpie        | S | a water horse
+Brounie       | S | a household spirit
+Bogle         | S | a ghost, a scarecrow
+Wirricow      | S | a hobgoblin
+Ghaist        | S | a ghost
+Spunkie       | S | a will-o'-the-wisp
+Haugh         | S | a riverside meadow
+Burn          | S | a stream
+Brae          | S | a hillside
+Ben           | S | a mountain
+Glen          | S | a narrow valley
+Strath        | S | a wide valley
+Loch          | S | a lake
+Lochan        | S | a small loch
+Firth         | S | a sea inlet
+Kyle          | S | a narrow strait
+Corrie        | S | a hollow in a hillside
+Cleuch        | S | a ravine
+Linn          | S | a waterfall, a pool
+Muir          | S | a moor
+Moss          | S | a bog
+Heuch         | S | a steep bank
+Knowe         | S | a knoll
+Law           | S | a rounded hill
+Craig         | S | a crag
+Howe          | S | a hollow
+Carse         | S | low land by a river
+Inch          | S | a small island
+Skerry        | S | a sea rock
+Voe           | S | a sea inlet
+Geo           | S | a narrow sea cove
+Bairn         | S | a child
+Wean          | S | a child
+Lassie        | S | a girl
+Laddie        | S | a boy
+Loon          | S | a boy
+Quine         | S | a girl
+Wifie         | S | a woman
+Mannie        | S | a man
+Gaffer        | S | a boss
+Fiere         | S | a friend
+Billie        | S | a fellow, a pal
+Hen           | S | a friendly word for a woman
+Stoater       | S | a beauty
+Hansel        | S | a good-luck gift
+Ferlie        | S | a marvel
+Brig          | S | a bridge
+Gate          | S | a road, a way
+Airt          | S | a direction
+Hap           | S | to wrap up warm
+Cosie         | S | cosy
+Ootby         | S | outdoors
+Inby          | S | indoors
+Blaw          | S | to blow
+Snaw          | S | snow
+Sleekit       | S | sly
+Swick         | S | a trick
+Bawbee        | S | a halfpenny
+Siller        | S | silver; money
+Gowd          | S | gold
+Airn          | S | iron
+Leid          | S | language
+Wird          | S | word
+Spaewife      | S | a fortune teller
+Bard          | S | a poet
+Makar         | S | a poet
+Yonder        | S | over there
+Scrieve       | S | to write
+Lour          | S | to look gloomy
+Glim          | S | a glimpse
+Blink         | S | a gleam
+Glisk         | S | a glimpse
+Sclent        | S | a slant
+Yammer        | S | to whine on
+Dunt          | S | a thump
+Clatter       | S | a racket
+Raivel        | S | to tangle
+Jag           | S | a prick
+Clart         | S | dirt
+Smoor         | S | to smother
+Spate         | S | a flood
+Seep          | S | to trickle
+Sype          | S | to ooze
+Plump         | S | a sudden heavy shower
+Pirr          | S | a gentle breeze
+Gurly         | S | stormy, growling
+Souch         | S | a sighing sound
