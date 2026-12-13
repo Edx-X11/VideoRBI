@@ -42,10 +42,23 @@ Next: [[Sync Video Player|Sync-Video-Player]].
 The setup window also builds three venue layouts from the standard Sync Video Player (or use **VideoRBI > Add Event Player**):
 
 - **Club Wall:** a screen about 14 m wide, the full controls at a DJ booth 4 m in front of it, and two small crowd pads with resync, volume and mute. It starts on AVPro, which suits streams, and is locked so only your DJs can change the video: add them to its Access Control.
-- **Event Stage:** a main screen about 9 m wide, two angled side screens showing the same picture, a banner with your event's name and what's playing, and a staff desk 10 m back. Locked, with Access Control for your staff. Set the headline on the **Now Playing Banner**.
+- **Event Stage:** a main screen about 9 m wide, two angled side screens showing the same picture, a banner with your event's name and what's playing, and a staff desk 10 m back. Locked, with Access Control for your staff.
 - **Lounge:** a TV-sized screen with the controls just under it and a queue beside it. Anyone can queue up to five tracks.
 
 Everything is placed relative to the player, so move the booth, pads, desk or queue wherever your world needs them.
+
+### The Now Playing Banner
+
+The banner shows an event or group name, and the title of what's playing (with who made it, when that's known).
+
+- **In VRChat:** anyone who can control the video player types the event or group name into the box on the banner's
+  top right. Everyone sees it, including people who join later. Clearing the box clears the name. It follows the
+  player's lock and Access Control, and every viewer checks the change came from someone allowed to make it.
+- **In Unity:** **Headline** on the banner is shown until someone types a name. Leave it empty to show only the title.
+  Untick **Allow Event Name** to hide the box, or **Show Author** to show the title alone.
+- **Banners made before VideoRBI 1.2.0:** use **VideoRBI > Add Event Name Box to Banners** once.
+
+VRChat doesn't let worlds read which group an instance belongs to, so the group name can't fill in by itself.
 
 ## Themes
 
