@@ -14,7 +14,9 @@ namespace RBI
         [MenuItem("GameObject/VideoRBI/Sync Video Player", false, 100)]
         public static void AddSyncPlayerToScene()
         {
-            Selection.activeObject = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Sync Video Player.prefab");
+            GameObject added = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Sync Video Player.prefab");
+            if (added) VideoRbiSetupWindow.NameInScene(added, "RBI-Videoplayer");
+            Selection.activeObject = added;
         }
 
         [MenuItem("GameObject/VideoRBI/Other Video Players/Sync Video Player Template", false, 201)]
@@ -32,25 +34,33 @@ namespace RBI
         [MenuItem("GameObject/VideoRBI/Other Video Players/Basic Sync Video Player", false, 301)]
         public static void AddBasicSyncPlayerToScene()
         {
-            Selection.activeObject = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Basic Sync Video Player.prefab");
+            GameObject added = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Basic Sync Video Player.prefab");
+            if (added) VideoRbiSetupWindow.NameInScene(added, "RBI-Videoplayer (Basic)");
+            Selection.activeObject = added;
         }
 
         [MenuItem("GameObject/VideoRBI/Other Video Players/Local Video Player AVPro", false, 302)]
         public static void AddLocalAVProPlayerToScene()
         {
-            Selection.activeObject = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Local Video Player AVPro.prefab");
+            GameObject added = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Local Video Player AVPro.prefab");
+            if (added) VideoRbiSetupWindow.NameInScene(added, "RBI-Videoplayer (Local AVPro)");
+            Selection.activeObject = added;
         }
 
         [MenuItem("GameObject/VideoRBI/Other Video Players/Local Video Player Unity", false, 303)]
         public static void AddLocalUnityPlayerToScene()
         {
-            Selection.activeObject = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Local Video Player Unity.prefab");
+            GameObject added = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Local Video Player Unity.prefab");
+            if (added) VideoRbiSetupWindow.NameInScene(added, "RBI-Videoplayer (Local Unity)");
+            Selection.activeObject = added;
         }
 
         [MenuItem("GameObject/VideoRBI/Other Video Players/Sync Video Player Full", false, 304)]
         public static void AddSyncPlayerFullToScene()
         {
-            Selection.activeObject = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Sync Video Player Full.prefab");
+            GameObject added = MenuUtil.AddPrefabToActiveOrScene("Packages/com.edx-x11.videorbi/Runtime/Prefabs/Other Video Players/Sync Video Player Full.prefab");
+            if (added) VideoRbiSetupWindow.NameInScene(added, "RBI-Videoplayer (Full)");
+            Selection.activeObject = added;
         }
 
         [MenuItem("GameObject/VideoRBI/UI/Sync Video Player Controls", false, 211)]

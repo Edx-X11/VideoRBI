@@ -36,6 +36,7 @@ namespace RBI
             public string title;
             public string about;
             public string path;
+            public string sceneName;
             public bool recommended;
         }
 
@@ -45,23 +46,28 @@ namespace RBI
                 title = "Sync Video Player",
                 about = "Everyone in the instance watches the same video. Comes with a screen, controls, a queue, and 1080p AVPro (low-latency) and Unity video sources. Start here.",
                 path = PrefabRoot + "/Sync Video Player.prefab",
+                sceneName = "RBI-Videoplayer",
                 recommended = true },
             new PlayerChoice {
                 title = "Sync Video Player (full)",
                 about = "The same synced player with more quality options: AVPro at 1080p, 720p and 360p (normal and low-latency), Unity at 720p and 360p, and the ARC 5.1 surround audio profile. Lets people on slow internet pick a lower quality.",
-                path = PrefabRoot + "/Other Video Players/Sync Video Player Full.prefab" },
+                path = PrefabRoot + "/Other Video Players/Sync Video Player Full.prefab",
+                sceneName = "RBI-Videoplayer (Full)" },
             new PlayerChoice {
                 title = "Basic Sync Video Player",
                 about = "A smaller, simpler synced player: a screen and one control bar with a URL box, stop, sync, lock and volume. Good for side rooms.",
-                path = PrefabRoot + "/Other Video Players/Basic Sync Video Player.prefab" },
+                path = PrefabRoot + "/Other Video Players/Basic Sync Video Player.prefab",
+                sceneName = "RBI-Videoplayer (Basic)" },
             new PlayerChoice {
                 title = "Local Video Player (AVPro)",
                 about = "Plays for each person on their own, not synced. Handles livestreams. Good for looping background video.",
-                path = PrefabRoot + "/Other Video Players/Local Video Player AVPro.prefab" },
+                path = PrefabRoot + "/Other Video Players/Local Video Player AVPro.prefab",
+                sceneName = "RBI-Videoplayer (Local AVPro)" },
             new PlayerChoice {
                 title = "Local Video Player (Unity)",
                 about = "Plays for each person on their own, using Unity's video player. Best for short clips on a loop.",
-                path = PrefabRoot + "/Other Video Players/Local Video Player Unity.prefab" },
+                path = PrefabRoot + "/Other Video Players/Local Video Player Unity.prefab",
+                sceneName = "RBI-Videoplayer (Local Unity)" },
         };
 
         // Prefab folders copied by "Make my prefab copies". Internal building blocks stay in the package.
@@ -104,19 +110,19 @@ namespace RBI
         }
 
         [MenuItem("VideoRBI/Add Sync Video Player to Scene", false, 20)]
-        public static void MenuAddSync() => AddPlayer(Players[0].path);
+        public static void MenuAddSync() => AddPlayer(Players[0].path, Players[0].sceneName);
 
         [MenuItem("VideoRBI/Add Other Player/Sync Video Player (full)", false, 21)]
-        public static void MenuAddFull() => AddPlayer(Players[1].path);
+        public static void MenuAddFull() => AddPlayer(Players[1].path, Players[1].sceneName);
 
         [MenuItem("VideoRBI/Add Other Player/Basic Sync Video Player", false, 22)]
-        public static void MenuAddBasic() => AddPlayer(Players[2].path);
+        public static void MenuAddBasic() => AddPlayer(Players[2].path, Players[2].sceneName);
 
         [MenuItem("VideoRBI/Add Other Player/Local Video Player (AVPro)", false, 23)]
-        public static void MenuAddLocalAVPro() => AddPlayer(Players[3].path);
+        public static void MenuAddLocalAVPro() => AddPlayer(Players[3].path, Players[3].sceneName);
 
         [MenuItem("VideoRBI/Add Other Player/Local Video Player (Unity)", false, 24)]
-        public static void MenuAddLocalUnity() => AddPlayer(Players[4].path);
+        public static void MenuAddLocalUnity() => AddPlayer(Players[4].path, Players[4].sceneName);
 
         [MenuItem("VideoRBI/Make My Prefab Copies in Assets", false, 40)]
         public static void MenuMakeCopies() => MakePrefabCopies(true);
@@ -133,7 +139,7 @@ namespace RBI
         // ---- Actions -------------------------------------------------------
 
         /// <summary>Adds a player to the scene root, in front of the Scene view camera, and selects it.</summary>
-        public static GameObject AddPlayer(string path)
+        public static GameObject AddPlayer(string path, string sceneName = null)
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
             {
@@ -144,6 +150,8 @@ namespace RBI
             GameObject instance = MenuUtil.AddPrefabToScene(path);
             if (!instance)
                 return null;
+            if (!string.IsNullOrEmpty(sceneName))
+                NameInScene(instance, sceneName);
 
             SceneView view = SceneView.lastActiveSceneView;
             if (view != null && view.camera != null)
@@ -164,6 +172,14 @@ namespace RBI
             if (view != null)
                 view.FrameSelected();
             return instance;
+        }
+
+        /// <summary>Renames a new player, adding (1), (2)... if that name is already used next to it.</summary>
+        public static void NameInScene(GameObject instance, string name)
+        {
+            Undo.RecordObject(instance, "Name " + name);
+            instance.name = name;
+            instance.name = GameObjectUtility.GetUniqueNameForSibling(instance.transform.parent, name);
         }
 
         /// <summary>The first surface below a point (or ground level), so new players stand on the floor.</summary>
@@ -346,7 +362,7 @@ namespace RBI
                     Color old = GUI.backgroundColor;
                     GUI.backgroundColor = choice.recommended ? Bloom0 : Night3;
                     if (GUILayout.Button("Add to scene", buttonStyle))
-                        EditorApplication.delayCall += () => AddPlayer(choice.path);
+                        EditorApplication.delayCall += () => AddPlayer(choice.path, choice.sceneName);
                     GUI.backgroundColor = old;
                 });
             }
