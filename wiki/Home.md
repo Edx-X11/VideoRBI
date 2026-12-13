@@ -24,4 +24,4 @@ same moment. It comes with playlists, queues, livestreams, AudioLink and access 
 - [[CommonRBI]]: the shared library, for people writing their own components
 - [[Moving from VideoTXL|Moving-from-VideoTXL]]
 
-Website: https://edx-x11.github.io/VideoRBI/ · Contact: matt@etworks.xyz · Discord: spano._
+Website: https://videorbi.etworks.xyz/ · Contact: matt@etworks.xyz · Discord: spano._

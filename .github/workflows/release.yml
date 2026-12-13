@@ -70,7 +70,7 @@ jobs:
               before = json.loads(shown.stdout)["version"] if shown.returncode == 0 else None
           if c != before and section(f"CommonRBI {c}"):
               print(f"\n### CommonRBI {c}\n\n{section(f'CommonRBI {c}')}")
-          print("\n**Install:** add https://edx-x11.github.io/VideoRBI/vpm.json to the VRChat Creator Companion, "
+          print("\n**Install:** add https://videorbi.etworks.xyz/vpm.json to the VRChat Creator Companion, "
                 "or update VideoRBI and CommonRBI in Manage Project.")
           PY
           cat notes.md

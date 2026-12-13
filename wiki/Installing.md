@@ -2,11 +2,11 @@
 
 VideoRBI is installed with the VRChat Creator Companion (VCC).
 
-1. Open https://edx-x11.github.io/VideoRBI/ and press **Add to VCC**. Or, in the Creator Companion, go to
+1. Open https://videorbi.etworks.xyz/ and press **Add to VCC**. Or, in the Creator Companion, go to
    **Settings > Packages > Add Repository** and paste:
 
    ```
-   https://edx-x11.github.io/VideoRBI/vpm.json
+   https://videorbi.etworks.xyz/vpm.json
    ```
 2. Open your world project in the Creator Companion and choose **Manage Project**.
 3. Add **VideoRBI**. **CommonRBI** is added with it.
