@@ -22,11 +22,12 @@ jobs:
           panel = open("Packages/com.edx-x11.videorbi/Runtime/Prefabs/UI/Options Panel.prefab", encoding="utf-8").read()
           labels = re.findall(r"m_Text: VideoRBI (\S+)", panel)
           problems = []
-          if labels != [v]:
+          if len(labels) != 1 or not re.fullmatch(re.escape(v) + r"(-[^\W\d_]+)?", labels[0]):
               problems.append(f"Options panel label says {labels}, package.json says {v} (tools/bump.py sets both)")
           released = subprocess.run(["git", "ls-remote", "--exit-code", "--tags", "origin", f"v{v}"],
                                     capture_output=True).returncode == 0
-          if not released and f"## VideoRBI {v}\n" not in open("CHANGELOG.md", encoding="utf-8").read():
+          log = open("CHANGELOG.md", encoding="utf-8").read()
+          if not released and not re.search(r'^## VideoRBI ' + re.escape(v) + r'(?:-[^\W\d_]+)?$', log, re.M):
               problems.append(f"{v} isn't released yet, so CHANGELOG.md needs a '## VideoRBI {v}' section for its notes")
           print(f"VideoRBI {v}: {'already released' if released else 'will be released when this reaches main'}")
           sys.exit("\n".join(problems) or None)

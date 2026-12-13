@@ -45,6 +45,7 @@ jobs:
         if: steps.version.outputs.new == 'true'
         run: python3 tools/check.py
       - name: Release notes from CHANGELOG.md
+        id: notes
         if: steps.version.outputs.new == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -53,13 +54,17 @@ jobs:
           import json, os, re, subprocess, sys
           v = os.environ["VERSION"]
           text = open("CHANGELOG.md", encoding="utf-8").read()
+          def find(title):
+              return re.search(r'^## ' + re.escape(title) + r'(?:-([^\W\d_]+))?\n(.*?)(?=^## |\Z)', text, re.M | re.S)
           def section(title):
-              m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-              return m.group(1).strip() if m else None
-          notes = section(f"VideoRBI {v}")
-          if not notes:
+              m = find(title)
+              return m.group(2).strip() if m else None
+          m = find(f"VideoRBI {v}")
+          if not m or not m.group(2).strip():
               sys.exit(f"CHANGELOG.md has no '## VideoRBI {v}' section")
-          print(notes)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"title=VideoRBI {v}" + (f"-{m.group(1)}" if m.group(1) else "") + "\n")
+          print(m.group(2).strip())
           # CommonRBI's notes too, when its version changed since the last release
           c = json.load(open("Packages/com.edx-x11.commonrbi/package.json"))["version"]
           tags = subprocess.run(["git", "tag", "-l", "v*", "--sort=-v:refname"], capture_output=True, text=True).stdout.split()
@@ -82,12 +87,13 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           NEW: ${{ steps.version.outputs.new }}
+          TITLE: ${{ steps.notes.outputs.title }}
         run: |
           if [ "$NEW" != "true" ]; then echo "released=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           gh release create "v$VERSION" dist/*.zip --target "$GITHUB_SHA" \
-            --title "VideoRBI $VERSION" --notes-file notes.md
+            --title "$TITLE" --notes-file notes.md
           echo "released=true" >> "$GITHUB_OUTPUT"
-          echo "Released VideoRBI $VERSION: https://github.com/${GITHUB_REPOSITORY}/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Released $TITLE: https://github.com/${GITHUB_REPOSITORY}/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"
 
   # A release made by a workflow doesn't start other workflows, so publish the site from here.
   website:

@@ -15,6 +15,14 @@ on:
         description: "CommonRBI too? keep, patch, minor, major, or an exact version"
         required: true
         default: keep
+      name:
+        description: "Release name, one word, shown as 1.1.0-Name (leave empty for the next Scots weather word)"
+        required: false
+        default: ""
+      tagline:
+        description: "One fun line about it, e.g. The videoplayer now runs supa fast (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -25,6 +33,8 @@ jobs:
     env:
       VRBI_BUMP: ${{ inputs.videorbi }}
       CRBI_BUMP: ${{ inputs.commonrbi }}
+      RELEASE_NAME: ${{ inputs.name }}
+      TAGLINE: ${{ inputs.tagline }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,15 +52,18 @@ jobs:
         id: bump
         run: |
           out=$(python3 tools/bump.py "$VRBI_BUMP" --commonrbi "$CRBI_BUMP" \
+                --name "$RELEASE_NAME" --tagline "$TAGLINE" \
                 --notes vrbi-notes.md --commonrbi-notes crbi-notes.md)
           echo "$out"
           echo "version=$(echo "$out" | tail -n 1)" >> "$GITHUB_OUTPUT"
+          echo "headline=$(echo "$out" | head -n 1)" >> "$GITHUB_OUTPUT"
           rm vrbi-notes.md crbi-notes.md
       - name: Check
         run: python3 tools/check.py
       - name: Push the release branch
         env:
           VERSION: ${{ steps.bump.outputs.version }}
+          HEADLINE: ${{ steps.bump.outputs.headline }}
         run: |
           branch="release/v$VERSION"
           if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
@@ -66,7 +79,9 @@ jobs:
           git push origin "$branch"
           url="https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
           {
-            echo "## VideoRBI $VERSION is ready to review"
+            echo "## $HEADLINE"
+            echo
+            echo "VideoRBI $VERSION is ready to review."
             echo
             echo "[Open the pull request]($url). Check the changelog wording, then merge it."
             echo "Merging publishes the GitHub release and updates the Creator Companion listing."
