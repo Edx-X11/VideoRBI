@@ -32,6 +32,8 @@ namespace RBI
         SerializedProperty loopProperty;
         SerializedProperty retryOnErrorProperty;
         SerializedProperty maxRetriesProperty;
+        SerializedProperty trustedSitesOnlyProperty;
+        SerializedProperty extraAllowedSitesProperty;
         SerializedProperty autoFailbackAVProProperty;
         SerializedProperty holdLoadedVideosProperty;
 
@@ -63,6 +65,8 @@ namespace RBI
         static readonly GUIContent labelDefaultLocked = new GUIContent("Default Locked", "Whether player controls are locked to master and instance owner by default.");
         static readonly GUIContent labelLoop = new GUIContent("Loop", "Automatically loop track when finished.");
         static readonly GUIContent labelRetry = new GUIContent("Retry on Error", "Whether to keep playing the same URL if an error occurs.");
+        static readonly GUIContent labelTrustedOnly = new GUIContent("Trusted Sites Only", "Only play links from sites on VRChat's trusted list (YouTube, Twitch, VRCDN, Vimeo, SoundCloud and others) plus your extra sites. Stops anyone using the player to grab viewers' IP addresses with their own server. Off by default.");
+        static readonly GUIContent labelExtraSites = new GUIContent("Extra Allowed Sites", "Your own video hosts, allowed when Trusted Sites Only is on. \"example.com\" also covers its subdomains.");
         static readonly GUIContent labelMaxRetries = new GUIContent("Max Retries", "How many times to retry a link that won't play before giving up and showing \"Couldn't play this link\". Livestream links (Twitch, VRCDN, rtmp, rtsp, .m3u8) keep waiting for the stream to come up. 0 keeps retrying forever.");
         static readonly GUIContent labelFailover = new GUIContent("Auto Failover to AVPro", "If AVPro component is available and enabled, automatically fail back to AVPro when auto mode failed under certain conditions to play in video mode.");
         static readonly GUIContent labelHoldVideos = new GUIContent("Hold Loaded Videos", "Preload videos, but do not start playing them until prompted by an external signal.");
@@ -99,6 +103,8 @@ namespace RBI
             loopProperty = serializedObject.FindProperty(nameof(SyncPlayer.loop));
             retryOnErrorProperty = serializedObject.FindProperty(nameof(SyncPlayer.retryOnError));
             maxRetriesProperty = serializedObject.FindProperty(nameof(SyncPlayer.maxRetries));
+            trustedSitesOnlyProperty = serializedObject.FindProperty(nameof(SyncPlayer.trustedSitesOnly));
+            extraAllowedSitesProperty = serializedObject.FindProperty(nameof(SyncPlayer.extraAllowedSites));
             autoFailbackAVProProperty = serializedObject.FindProperty(nameof(SyncPlayer.autoFailbackToAVPro));
             holdLoadedVideosProperty = serializedObject.FindProperty(nameof(SyncPlayer.holdLoadedVideos));
 
@@ -213,6 +219,18 @@ namespace RBI
             }
             EditorGUILayout.PropertyField(autoFailbackAVProProperty, labelFailover);
             EditorGUILayout.PropertyField(holdLoadedVideosProperty, labelHoldVideos);
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Link Safety", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(trustedSitesOnlyProperty, labelTrustedOnly);
+            if (trustedSitesOnlyProperty.boolValue)
+            {
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(extraAllowedSitesProperty, labelExtraSites, true);
+                EditorGUI.indentLevel--;
+                EditorGUILayout.HelpBox("Links from other sites are refused on every viewer's player, before anything connects to them. " +
+                    "VRChat's trusted list: YouTube, Twitch, VRCDN, Vimeo, SoundCloud, Mixcloud, Facebook, NicoNico, Youku, Hyperbeam, Topaz Chat.", MessageType.Info);
+            }
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Video Sources", EditorStyles.boldLabel);

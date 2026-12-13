@@ -1182,6 +1182,17 @@ namespace RBI
             }
 
             _resolvedUrl = url;
+
+            // Trusted Sites Only: refuse links from other sites before anything connects to them.
+            // Each viewer checks for themselves, so a modified client can't switch this off for others.
+            blockedSite = !_IsSiteAllowed(url);
+            if (blockedSite)
+            {
+                if (_usingDebug) _DebugLog($"Blocked: {URLUtil.GetHost(url.Get())} isn't on the trusted list");
+                _UpdatePlayerStateError(VideoError.AccessDenied);
+                return;
+            }
+
             videoMux._VideoLoadURL(url);
         }
 

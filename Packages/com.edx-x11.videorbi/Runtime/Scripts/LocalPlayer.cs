@@ -287,6 +287,15 @@ namespace RBI
                     if (_usingDebug) _DebugLog($"Remapped URL: {url}");
             }
 
+            // Trusted Sites Only: refuse links from other sites before anything connects to them.
+            blockedSite = !_IsSiteAllowed(resolvedUrl);
+            if (blockedSite)
+            {
+                if (_usingDebug) _DebugLog($"Blocked: {URLUtil.GetHost(resolvedUrl.Get())} isn't on the trusted list");
+                _UpdatePlayerStateError(VideoError.AccessDenied);
+                return;
+            }
+
             videoMux._VideoLoadURL(resolvedUrl);
         }
 

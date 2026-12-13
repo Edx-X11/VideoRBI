@@ -32,6 +32,13 @@ namespace RBI
         [NonSerialized] public int retryCount;
         [NonSerialized] public bool gaveUp;
 
+        [Tooltip("Only play links from sites on VRChat's trusted list plus the extra sites below. " +
+            "Stops anyone using the player to grab viewers' IP addresses with their own server. Off by default.")]
+        public bool trustedSitesOnly = false;
+        [Tooltip("Extra sites allowed when Trusted Sites Only is on. \"example.com\" also covers its subdomains.")]
+        public string[] extraAllowedSites = new string[0];
+        [NonSerialized] public bool blockedSite;
+
         [Tooltip("Write out video player events to VRChat log")]
         public bool debugLogging = true;
 
@@ -399,6 +406,16 @@ namespace RBI
             _pendingLoadTime = 0;
             if (_syncUrl == null || _syncUrl.Get() == "")
                 return;
+
+            // Trusted Sites Only: refuse links from other sites before anything connects to them.
+            blockedSite = trustedSitesOnly && !URLUtil.IsTrustedSite(_syncUrl.Get(), extraAllowedSites);
+            if (blockedSite)
+            {
+                DebugLog("Blocked: " + URLUtil.GetHost(_syncUrl.Get()) + " isn't on the trusted list");
+                localPlayerState = PLAYER_STATE_ERROR;
+                localLastErrorCode = VideoError.AccessDenied;
+                return;
+            }
 
             DebugLog("Start video load " + _syncUrl);
             localPlayerState = PLAYER_STATE_LOADING;

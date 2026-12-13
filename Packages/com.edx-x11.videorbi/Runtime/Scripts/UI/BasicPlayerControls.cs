@@ -260,7 +260,9 @@ namespace RBI
                     syncIcon.color = normalColor;
                     loadActive = false;
 
-                    if (videoPlayer.gaveUp)
+                    if (videoPlayer.blockedSite)
+                        SetPlaceholderText("This site isn't allowed here");
+                    else if (videoPlayer.gaveUp)
                         SetPlaceholderText("Couldn't play this link");
                     else
                     switch (videoPlayer.localLastErrorCode)

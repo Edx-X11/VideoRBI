@@ -969,7 +969,9 @@ namespace RBI
                     _SetIconColor(resyncIcon, normalColor);
                     _SetIconColor(pauseIcon, disabledColor);
 
-                    if (!loadActive && videoPlayer.gaveUp)
+                    if (!loadActive && videoPlayer.blockedSite)
+                        SetPlaceholderText("This site isn't allowed here");
+                    else if (!loadActive && videoPlayer.gaveUp)
                         SetPlaceholderText("Couldn't play this link");
                     else if (!loadActive)
                     {

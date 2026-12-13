@@ -49,6 +49,19 @@ video back to the start.
 The player also corrects small drift by itself while playing, so the button is for when something's clearly off.
 On local players, resync reloads the video and carries on from the same spot.
 
+## Link safety
+
+| Option | What it does |
+|---|---|
+| Trusted Sites Only | Off by default. When on, the player only plays links from sites on VRChat's trusted list (YouTube, Twitch, VRCDN, Vimeo, SoundCloud, Mixcloud, Facebook, NicoNico, Youku, Hyperbeam, Topaz Chat) plus your extra sites. Anything else shows **This site isn't allowed here**. |
+| Extra Allowed Sites | Your own video hosts. `example.com` also covers its subdomains, like `videos.example.com`. |
+
+**Why turn it on:** anyone who can paste a link could point the player at a server they run. Every viewer with
+VRChat's "Allow Untrusted URLs" setting on would then connect to it, and that server sees their IP addresses.
+VRChat already blocks untrusted sites in Public and Group Public instances unless you allowlist them, but not in
+Friends, Friends+, Invite or Group instances. With Trusted Sites Only, each viewer's own player checks the link
+before connecting, so someone with a modified client can't switch it off for others.
+
 ## Security & Access Control
 
 See [[Access Control|Access-Control]]. **Default Locked** starts the player locked to whoever the access control allows.

@@ -101,6 +101,25 @@ namespace RBI
         [NonSerialized]
         public bool gaveUp;
 
+        [Tooltip("Only play links from sites on VRChat's trusted list (YouTube, Twitch, VRCDN, Vimeo, SoundCloud and others) " +
+            "plus the extra sites below. Stops anyone using the player to grab viewers' IP addresses with their own server. " +
+            "Every viewer's player checks the link itself. Off by default.")]
+        public bool trustedSitesOnly = false;
+        [Tooltip("Extra sites allowed when Trusted Sites Only is on, such as your own video host. " +
+            "\"example.com\" also covers its subdomains.")]
+        public string[] extraAllowedSites = new string[0];
+        /// <summary>True when the current link was refused because its site isn't allowed.</summary>
+        [NonSerialized]
+        public bool blockedSite;
+
+        /// <summary>False when Trusted Sites Only is on and this link's site isn't allowed.</summary>
+        protected bool _IsSiteAllowed(VRCUrl url)
+        {
+            if (!trustedSitesOnly)
+                return true;
+            return Utilities.IsValid(url) && URLUtil.IsTrustedSite(url.Get(), extraAllowedSites);
+        }
+
         /// <summary>Uses up one retry for this link, or returns false (and sets gaveUp) when they've run out.</summary>
         protected bool _AllowRetry(VRCUrl url)
         {
