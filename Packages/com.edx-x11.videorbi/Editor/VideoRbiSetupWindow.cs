@@ -424,6 +424,12 @@ namespace RBI
             }
 
             GUILayout.Space(6);
+            GUILayout.Label("For clubs and events", headStyle);
+            EventCard("Club Wall", "A huge LED-wall screen, the full controls at a DJ booth, and small resync and volume pads for the crowd. Starts on AVPro for streams, locked to your DJs.", VideoRbiEventPlayers.AddClubWall);
+            EventCard("Event Stage", "A main screen with two side screens showing the same picture, a banner with your event's name and what's playing, and a staff desk at the back.", VideoRbiEventPlayers.AddEventStage);
+            EventCard("Lounge", "A TV-sized screen with the controls just under it, and a queue anyone can add to, up to five tracks each.", VideoRbiEventPlayers.AddLounge);
+
+            GUILayout.Space(6);
             GUILayout.Label("Prefabs", headStyle);
             Card(() =>
             {
@@ -468,6 +474,21 @@ namespace RBI
 
             GUILayout.EndVertical();
             EditorGUILayout.EndScrollView();
+        }
+
+        void EventCard(string title, string about, System.Func<GameObject> add)
+        {
+            Card(() =>
+            {
+                GUILayout.Label(title, new GUIStyle(bodyStyle) { fontStyle = FontStyle.Bold });
+                GUILayout.Label(about, smallStyle);
+                GUILayout.Space(4);
+                Color old = GUI.backgroundColor;
+                GUI.backgroundColor = Night3;
+                if (GUILayout.Button("Add to scene", buttonStyle))
+                    EditorApplication.delayCall += () => add();
+                GUI.backgroundColor = old;
+            });
         }
 
         void UpdateCard(string installed)

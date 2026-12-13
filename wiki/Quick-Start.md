@@ -33,3 +33,14 @@ prefab copies** in the setup window, or use **VideoRBI > Make My Prefab Copies i
 change on them is kept.
 
 Next: [[Sync Video Player|Sync-Video-Player]].
+
+## Clubs, events and lounges
+
+The setup window also builds three venue layouts from the standard Sync Video Player (or use **VideoRBI > Add Event Player**):
+
+- **Club Wall:** a screen about 14 m wide, the full controls at a DJ booth 4 m in front of it, and two small crowd pads with resync, volume and mute. It starts on AVPro, which suits streams, and is locked so only your DJs can change the video: add them to its Access Control.
+- **Event Stage:** a main screen about 9 m wide, two angled side screens showing the same picture, a banner with your event's name and what's playing, and a staff desk 10 m back. Locked, with Access Control for your staff. Set the headline on the **Now Playing Banner**.
+- **Lounge:** a TV-sized screen with the controls just under it and a queue beside it. Anyone can queue up to five tracks.
+
+Everything is placed relative to the player, so move the booth, pads, desk or queue wherever your world needs them.
+
