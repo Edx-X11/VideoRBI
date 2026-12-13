@@ -1412,8 +1412,9 @@ namespace RBI
 
             if (videoErrorClass == VideoErrorClass.VRChat && videoError == VideoError.PlayerError)
             {
-                // Youtube-specific fallback handling
-                if (isYTVideo)
+                // Youtube-specific fallback handling. Only in Auto mode: when someone has picked
+                // Video or Stream, keep their choice instead of switching to the other source.
+                if (isYTVideo && _syncVideoSourceOverride == VideoSource.VIDEO_SOURCE_NONE)
                 {
                     if (videoMux.youtubeFallbackAVPro && _syncVideoSource == VideoSource.VIDEO_SOURCE_UNITY && videoMux.SupportsAVPro)
                     {

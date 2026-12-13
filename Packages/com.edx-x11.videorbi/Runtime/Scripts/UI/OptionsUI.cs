@@ -1,6 +1,7 @@
 ﻿
 using UdonSharp;
 using UnityEngine;
+using VRC.SDK3.Data;
 using UnityEngine.UI;
 using VRC.SDKBase;
 
@@ -131,6 +132,9 @@ namespace RBI
                 registeredVideo = true;
                 videoPlayer._Register(RBIVideoPlayer.EVENT_VIDEO_INFO_UPDATE, this, "_OnVideoInfoUpdate");
                 videoPlayer._Register(RBIVideoPlayer.EVENT_VIDEO_STATE_UPDATE, this, "_OnVideoStateUpdate");
+                // Titles arrive a moment after a video starts; refresh the info panel when they do.
+                if (videoPlayer.UrlInfoResolver)
+                    videoPlayer.UrlInfoResolver._Register(UrlInfoResolver.EVENT_URL_INFO, this, "_OnVideoInfoUpdate");
 
                 VideoManager mux = videoPlayer.VideoManager;
                 if (mux)
@@ -211,6 +215,27 @@ namespace RBI
                 videoResolutionDropdown.SetValueWithoutNotify(videoPlayer.VideoManager.ResolutionIndex);
         }
 
+        // The video's title when the URL Info Resolver (or a playlist) knows it, else a shortened link.
+        // The copy boxes beside it always keep the full link.
+        string _LabelFor(VRCUrl url, string urlText)
+        {
+            UrlInfoResolver resolver = videoPlayer.UrlInfoResolver;
+            if (resolver && urlText != null && urlText != "")
+            {
+                DataDictionary info = resolver._GetInfo(urlText);
+                if (info != null)
+                {
+                    string title = resolver._GetTitle(info);
+                    if (title != null && title != "")
+                        return title.Length > 48 ? title.Substring(0, 45) + "..." : title;
+                }
+            }
+
+            if (urlText != null && urlText.Length > 36)
+                return urlText.Substring(0, 16) + "..." + urlText.Substring(urlText.Length - 16, 16);
+            return urlText;
+        }
+
         public void _OnVideoStateUpdate()
         {
             if (videoFitDropdown)
@@ -240,20 +265,10 @@ namespace RBI
                 infoPlayLastVideoImage.color = (enableControl && lastUrl != "") ? normalColor : disabledColor;
 
             if (infoCurrentVideoText)
-            {
-                if (currentUrl != null && currentUrl.Length > 36)
-                    infoCurrentVideoText.text = currentUrl.Substring(0, 16) + "..." + currentUrl.Substring(currentUrl.Length - 16, 16);
-                else
-                    infoCurrentVideoText.text = currentUrl;
-            }
+                infoCurrentVideoText.text = _LabelFor(videoPlayer.currentUrl, currentUrl);
 
             if (infoLastVideoText)
-            {
-                if (lastUrl != null && lastUrl.Length > 36)
-                    infoLastVideoText.text = lastUrl.Substring(0, 16) + "..." + lastUrl.Substring(lastUrl.Length - 16, 16);
-                else
-                    infoLastVideoText.text = lastUrl;
-            }
+                infoLastVideoText.text = _LabelFor(videoPlayer.lastUrl, lastUrl);
 
             if (infoCurrentVideoPlayerText)
                 infoCurrentVideoPlayerText.text = $"Loaded by: {videoPlayer.currentUrlPlayerName}";

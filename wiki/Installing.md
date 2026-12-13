@@ -22,3 +22,13 @@ VideoRBI is installed with the VRChat Creator Companion (VCC).
 
 The Creator Companion shows when a new version is out. Update both VideoRBI and CommonRBI together.
 What changed is in the [changelog](https://github.com/Edx-X11/VideoRBI/blob/main/CHANGELOG.md).
+
+Unity tells you too. Once a day, VideoRBI asks GitHub for its latest release. When a newer one is out, you get a
+note in the Console and over the Scene view, and a card at the top of the setup window with **See what's new** and
+**Skip this version**.
+
+- **VideoRBI > Check for Updates** checks straight away.
+- **VideoRBI > Check for Updates Automatically** turns the daily check off or on.
+
+The check runs in the Unity editor only, never in your world. It's a signed-out read of GitHub's public releases
+page and sends nothing about your project. Updating itself still happens in the Creator Companion.

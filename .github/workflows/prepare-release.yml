@@ -1,0 +1,73 @@
+# Step 1 of a release. Run it from Actions > Prepare Release > Run workflow.
+# It sets the new version everywhere (tools/bump.py), drafts the changelog from the commits since the last release,
+# and pushes a release/v<version> branch. Open the pull request from the link in the run's summary, tidy the
+# changelog wording if you like, and merge it: the Release workflow then publishes everything by itself.
+name: Prepare Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      videorbi:
+        description: "New VideoRBI version: patch, minor, major, or an exact version like 1.2.0"
+        required: true
+        default: patch
+      commonrbi:
+        description: "CommonRBI too? keep, patch, minor, major, or an exact version"
+        required: true
+        default: keep
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      VRBI_BUMP: ${{ inputs.videorbi }}
+      CRBI_BUMP: ${{ inputs.commonrbi }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Draft the changelog from commits since the last release
+        run: |
+          last=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          range=${last:+$last..HEAD}
+          git log $range --no-merges --format='- %s' -- Packages/com.edx-x11.videorbi > vrbi-notes.md
+          git log $range --no-merges --format='- %s' -- Packages/com.edx-x11.commonrbi > crbi-notes.md
+          echo "Since ${last:-the start}:"; cat vrbi-notes.md
+      - name: Set the new version
+        id: bump
+        run: |
+          out=$(python3 tools/bump.py "$VRBI_BUMP" --commonrbi "$CRBI_BUMP" \
+                --notes vrbi-notes.md --commonrbi-notes crbi-notes.md)
+          echo "$out"
+          echo "version=$(echo "$out" | tail -n 1)" >> "$GITHUB_OUTPUT"
+          rm vrbi-notes.md crbi-notes.md
+      - name: Check
+        run: python3 tools/check.py
+      - name: Push the release branch
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          branch="release/v$VERSION"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch already exists. Delete it or pick another version."; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "v$VERSION" >/dev/null; then
+            echo "v$VERSION is already released."; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Release VideoRBI $VERSION"
+          git push origin "$branch"
+          url="https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
+          {
+            echo "## VideoRBI $VERSION is ready to review"
+            echo
+            echo "[Open the pull request]($url). Check the changelog wording, then merge it."
+            echo "Merging publishes the GitHub release and updates the Creator Companion listing."
+          } >> "$GITHUB_STEP_SUMMARY"

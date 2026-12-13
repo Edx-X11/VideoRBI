@@ -81,6 +81,9 @@ namespace RBI
         [SerializeField] internal Texture syncTexture;
         [Tooltip("The screen texture to apply when an audio-only video is detected.")]
         [SerializeField] internal Texture audioTexture;
+        [Tooltip("Objects shown only while an audio-only stream plays, such as the audio ring. Keep them inactive in the scene.")]
+        [SerializeField] internal GameObject[] audioOnlyObjects;
+        bool _audioObjectsShown;
         [Tooltip("The screen texture to apply when an error has occurred.  Falls back to Logo Texture.")]
         [SerializeField] internal Texture errorTexture;
         [Tooltip("The screen texture to apply when an invalid URL or offline stream has been loaded.  Falls back to Error Texture.")]
@@ -690,6 +693,19 @@ namespace RBI
             _ResetCheckScreenMaterial();
         }
 
+        void _UpdateAudioOnlyObjects(bool show)
+        {
+            if (show == _audioObjectsShown || !Utilities.IsValid(audioOnlyObjects))
+                return;
+
+            _audioObjectsShown = show;
+            for (int i = 0; i < audioOnlyObjects.Length; i++)
+            {
+                if (Utilities.IsValid(audioOnlyObjects[i]))
+                    audioOnlyObjects[i].SetActive(show);
+            }
+        }
+
         public Texture _GetTextureOverride(ScreenOverrideType overrideType)
         {
             _EnsureInit();
@@ -769,6 +785,7 @@ namespace RBI
             currentValid = Utilities.IsValid(validatedTexture);
 
             int screenIndex = _CalculateScreenIndex(currentValid);
+            _UpdateAudioOnlyObjects(screenIndex == SCREEN_INDEX_AUDIO);
 
             if (useMaterialOverrides)
                 _UpdateObjects(replacementMaterials[screenIndex]);
@@ -837,6 +854,7 @@ namespace RBI
             if (_usingVerbose) _DebugVerbose($"Check Update Screen Material: valid={currentValid}");
 
             int screenIndex = _CalculateScreenIndex(currentValid);
+            _UpdateAudioOnlyObjects(screenIndex == SCREEN_INDEX_AUDIO);
 
             if (useMaterialOverrides)
                 _UpdateObjects(replacementMaterials[screenIndex]);
