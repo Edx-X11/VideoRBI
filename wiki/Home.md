@@ -13,6 +13,7 @@ same moment. It comes with playlists, queues, livestreams, AudioLink and access 
 1. [[Installing]]: add the listing to the VRChat Creator Companion.
 2. [[Quick Start|Quick-Start]]: put a player in your world and test it.
 3. [[Sync Video Player|Sync-Video-Player]]: the player's main options.
+4. [[FAQ]]: livestreams in the editor, and other common questions.
 
 ## Guides
 

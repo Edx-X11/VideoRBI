@@ -17,6 +17,9 @@ YouTube and most video sites need a URL resolver to play inside Unity. If VRChat
 VideoRBI uses it automatically and logs `[VideoRBI YTDL]` lines in the Console. AVPro sources don't play in the editor
 by default; the player falls back to the Unity video source there.
 
+**Livestreams only play inside VRChat.** In Play mode, a livestream link shows *Livestreams play in VRChat only: use
+Build & Test* on the controls and a `[VideoRBI]` warning in the Console. Use **Build & Test** to try them. See [[FAQ]].
+
 ## Other players
 
 | Menu item (under GameObject > VideoRBI) | Use it for |

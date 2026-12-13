@@ -4,6 +4,7 @@
 - [[Installing]]
 - [[Quick Start|Quick-Start]]
 - [[Sync Video Player|Sync-Video-Player]]
+- [[FAQ]]
 
 **Components**
 

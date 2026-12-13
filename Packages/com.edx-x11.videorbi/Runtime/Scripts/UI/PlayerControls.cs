@@ -1003,7 +1003,10 @@ namespace RBI
                                 switch (manager.LastErrorRBI)
                                 {
                                     case VideoErrorRBI.NoAVProInEditor:
-                                        SetPlaceholderText("AVPro (stream) not supported in simulator");
+                                        SetPlaceholderText("Streams play in VRChat only: use Build & Test");
+                                        break;
+                                    case VideoErrorRBI.StreamInEditor:
+                                        SetPlaceholderText("Livestreams play in VRChat only: use Build & Test");
                                         break;
                                     case VideoErrorRBI.Unknown:
                                         SetPlaceholderText("Unknown error (RBI)");

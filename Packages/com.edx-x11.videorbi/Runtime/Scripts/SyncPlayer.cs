@@ -1492,6 +1492,7 @@ namespace RBI
                     switch (videoMux.LastErrorRBI)
                     {
                         case VideoErrorRBI.NoAVProInEditor: code = "AVPro Not Supported in Simulator"; break;
+                        case VideoErrorRBI.StreamInEditor: code = "Livestream Link in Unity Play Mode"; break;
                         case VideoErrorRBI.RetryEndStream: code = "Retry End of Stream"; break;
                         case VideoErrorRBI.Unknown: code = "Unknown Error (RBI)"; break;
                     }
@@ -1567,6 +1568,13 @@ namespace RBI
 
             if (videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream)
                 action = VideoErrorAction.Retry;
+
+            // Unity's Play mode can never play a livestream, so don't retry or stop: keep the reason on the player
+            if (videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.StreamInEditor)
+            {
+                _UpdateHandlers(EVENT_VIDEO_STATE_UPDATE);
+                return;
+            }
 
             if (Networking.IsOwner(gameObject))
             {

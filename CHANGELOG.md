@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Livestreams in Unity's Play mode:** instead of a red Unity error (`WindowsVideoMedia error 0xc00d36c4`), the controls
+  show *Livestreams play in VRChat only: use Build & Test* and the Console explains why. The player doesn't keep
+  retrying. This also works when another package (such as USharpVideo) resolves links in the editor.
+- **Stream player in Play mode:** clearer message (*Streams play in VRChat only: use Build & Test*) plus a Console warning.
+- **Privacy:** the editor no longer prints resolved video links in full (they contain your IP address), only the site.
+- **Wiki:** a new FAQ page.
+
 ## VideoRBI 1.0.0-Dreich
 
 > It's dreich outside. Stay in and watch something.

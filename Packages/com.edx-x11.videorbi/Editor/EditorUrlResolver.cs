@@ -29,10 +29,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UdonSharpEditor;
 using UnityEngine;
 using VRC.SDK3.Components.Video;
 using VRC.SDK3.Video.Components;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace RBI.Video.Internal
 {
@@ -45,13 +47,25 @@ namespace RBI.Video.Internal
         private static string _youtubeDLPath = "";
         private static HashSet<System.Diagnostics.Process> _runningYtdlProcesses = new HashSet<System.Diagnostics.Process>();
         private static HashSet<MonoBehaviour> _registeredBehaviours = new HashSet<MonoBehaviour>();
+        private static Action _undoHook;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void SetupURLResolveCallback()
         {
-            // If another script has hooked StartResolveURLCoroutine (like the original USharp shim), defer to it
-            if (VRCUnityVideoPlayer.StartResolveURLCoroutine != null)
+            EditorApplication.playModeStateChanged -= PlayModeChanged;
+            EditorApplication.playModeStateChanged += PlayModeChanged;
+
+            // If another script has hooked StartResolveURLCoroutine (like USharpVideo's resolver), keep using it,
+            // but check the links it returns so livestreams get a clear message instead of a Unity player error.
+            var otherResolver = VRCUnityVideoPlayer.StartResolveURLCoroutine;
+            if (otherResolver != null)
+            {
+                VRCUnityVideoPlayer.StartResolveURLCoroutine = (url, resolution, videoPlayer, urlResolvedCallback, errorCallback) =>
+                    otherResolver(url, resolution, videoPlayer,
+                        resolvedURL => PassOn(url.ToString(), resolvedURL, videoPlayer, urlResolvedCallback), errorCallback);
+                _undoHook = () => VRCUnityVideoPlayer.StartResolveURLCoroutine = otherResolver;
                 return;
+            }
 
             string[] splitPath = Application.persistentDataPath.Split('/', '\\');
             _youtubeDLPath = string.Join("\\", splitPath.Take(splitPath.Length - 2)) + "\\VRChat\\VRChat\\Tools\\yt-dlp.exe";
@@ -68,7 +82,7 @@ namespace RBI.Video.Internal
             }
 
             VRCUnityVideoPlayer.StartResolveURLCoroutine = ResolveURLCallback;
-            EditorApplication.playModeStateChanged += PlayModeChanged;
+            _undoHook = () => VRCUnityVideoPlayer.StartResolveURLCoroutine = null;
         }
 
         /// <summary>
@@ -96,6 +110,11 @@ namespace RBI.Video.Internal
                     behaviour.StopAllCoroutines();
 
                 _registeredBehaviours.Clear();
+
+                // Put the hook back as it was, so the next Play doesn't stack another one on top
+                // (matters when domain reload on entering Play mode is turned off).
+                _undoHook?.Invoke();
+                _undoHook = null;
             }
         }
 
@@ -141,9 +160,52 @@ namespace RBI.Video.Internal
             if (string.IsNullOrEmpty(resolvedURL))
                 errorCallback(VideoError.InvalidURL);
             else
+                PassOn(originalUrl, resolvedURL, videoPlayer, urlResolvedCallback);
+        }
+
+        /// <summary>
+        /// Hands a resolved link to the player, unless it's a livestream: Unity's video player can't play those
+        /// (Windows reports error 0xc00d36c4), so say why in the Console and on the player instead.
+        /// The resolved link isn't logged in full because it holds the viewer's IP address.
+        /// </summary>
+        private static void PassOn(string originalUrl, string resolvedURL, UnityEngine.Object videoPlayer, Action<string> urlResolvedCallback)
+        {
+            if (IsStreamLink(resolvedURL))
             {
-                Debug.Log($"[<color=#A7D147>VideoRBI YTDL</color>] Successfully resolved URL '{originalUrl}' to '{resolvedURL}'");
-                urlResolvedCallback(resolvedURL);
+                Debug.LogWarning($"[<color=#A7D147>VideoRBI</color>] '{originalUrl}' is a livestream. Unity's Play mode can't play livestreams: " +
+                                 "in VRChat they play on the Stream (AVPro) player. Use VRChat SDK > Build & Test to try it.", videoPlayer);
+                ShowOnPlayer(videoPlayer);
+                return;
+            }
+
+            Debug.Log($"[<color=#A7D147>VideoRBI YTDL</color>] Resolved '{originalUrl}' (video from {HostOf(resolvedURL)})");
+            urlResolvedCallback(resolvedURL);
+        }
+
+        private static bool IsStreamLink(string url)
+        {
+            if (string.IsNullOrEmpty(url))
+                return false;
+            string lower = url.ToLowerInvariant();
+            return lower.Contains("yt_live_broadcast") || lower.Contains("/manifest/hls_") || lower.Contains(".m3u8");
+        }
+
+        private static string HostOf(string url)
+        {
+            return Uri.TryCreate(url, UriKind.Absolute, out Uri uri) ? uri.Host : "an unknown host";
+        }
+
+        /// <summary>Tells the VideoRBI source on this video player, so its controls show the reason.</summary>
+        private static void ShowOnPlayer(UnityEngine.Object videoPlayer)
+        {
+            var component = videoPlayer as Component;
+            if (component == null)
+                return;
+
+            foreach (UdonBehaviour behaviour in component.GetComponents<UdonBehaviour>())
+            {
+                if (UdonSharpEditorUtility.GetUdonSharpBehaviourType(behaviour) == typeof(VideoSource))
+                    behaviour.SendCustomEvent(nameof(VideoSource._EditorStreamLink));
             }
         }
     }
