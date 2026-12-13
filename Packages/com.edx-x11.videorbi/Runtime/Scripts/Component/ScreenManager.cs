@@ -463,6 +463,7 @@ namespace RBI
         void _InitTextureOverrides()
         {
             useTextureOverrides = true;
+            _FitScreenLists();
 
             bool hasMaterialUpdates = Utilities.IsValid(materialUpdateList) && materialUpdateList.Length > 0;
             bool hasPropupdates = Utilities.IsValid(propMeshList) && propMeshList.Length > 0;
@@ -1450,6 +1451,94 @@ namespace RBI
         int[] _originalMatFit;
         float[] _originalMatAspectRatio;
 
+        // Each screen list has companion lists (property maps, material slots, render-out options) that must be the same
+        // length. The inspector keeps them in step, but a scene edited another way can end up with them out of step,
+        // which used to crash the screen manager in VRChat (and leave every screen on the logo). Pad or trim the
+        // companion lists to match their main list; new entries get the same defaults the inspector would give them.
+        void _FitScreenLists()
+        {
+            if (!Utilities.IsValid(materialUpdateList))
+                materialUpdateList = new Material[0];
+            if (!Utilities.IsValid(propMeshList))
+                propMeshList = new MeshRenderer[0];
+            if (!Utilities.IsValid(renderOutCrt))
+                renderOutCrt = new CustomRenderTexture[0];
+
+            materialPropertyList = _FitMapList(materialPropertyList, materialUpdateList.Length);
+
+            int props = propMeshList.Length;
+            propPropertyList = _FitMapList(propPropertyList, props);
+            propMaterialOverrideList = _FitIntList(propMaterialOverrideList, props);
+            propMaterialIndexList = _FitIntList(propMaterialIndexList, props);
+
+            int crts = renderOutCrt.Length;
+            renderOutMatProps = _FitMapList(renderOutMatProps, crts);
+            renderOutSize = _FitSizeList(renderOutSize, crts);
+            renderOutTargetAspect = _FitFloatList(renderOutTargetAspect, crts);
+            renderOutResize = _FitBoolList(renderOutResize, crts);
+            renderOutExpandSize = _FitBoolList(renderOutExpandSize, crts);
+            renderOutGlobalTex = _FitBoolList(renderOutGlobalTex, crts);
+            renderOutDoubleBufferAVPro = _FitBoolList(renderOutDoubleBufferAVPro, crts);
+            renderOutDoubleBufferUnity = _FitBoolList(renderOutDoubleBufferUnity, crts);
+        }
+
+        ScreenPropertyMap[] _FitMapList(ScreenPropertyMap[] list, int length)
+        {
+            bool valid = Utilities.IsValid(list);
+            if (valid && list.Length == length)
+                return list;
+            if (valid)
+                Debug.LogWarning($"[VideoRBI] Screen Manager on {gameObject.name}: a screen list was out of step ({list.Length} entries, expected {length}). Fixed for this session; select the Screen Manager in Unity to save the fix.");
+            ScreenPropertyMap[] fitted = new ScreenPropertyMap[length];
+            for (int i = 0; valid && i < length && i < list.Length; i++)
+                fitted[i] = list[i];
+            return fitted;
+        }
+
+        int[] _FitIntList(int[] list, int length)
+        {
+            bool valid = Utilities.IsValid(list);
+            if (valid && list.Length == length)
+                return list;
+            int[] fitted = new int[length];
+            for (int i = 0; valid && i < length && i < list.Length; i++)
+                fitted[i] = list[i];
+            return fitted;
+        }
+
+        float[] _FitFloatList(float[] list, int length)
+        {
+            bool valid = Utilities.IsValid(list);
+            if (valid && list.Length == length)
+                return list;
+            float[] fitted = new float[length];
+            for (int i = 0; valid && i < length && i < list.Length; i++)
+                fitted[i] = list[i];
+            return fitted;
+        }
+
+        bool[] _FitBoolList(bool[] list, int length)
+        {
+            bool valid = Utilities.IsValid(list);
+            if (valid && list.Length == length)
+                return list;
+            bool[] fitted = new bool[length];
+            for (int i = 0; valid && i < length && i < list.Length; i++)
+                fitted[i] = list[i];
+            return fitted;
+        }
+
+        Vector2Int[] _FitSizeList(Vector2Int[] list, int length)
+        {
+            bool valid = Utilities.IsValid(list);
+            if (valid && list.Length == length)
+                return list;
+            Vector2Int[] fitted = new Vector2Int[length];
+            for (int i = 0; valid && i < length && i < list.Length; i++)
+                fitted[i] = list[i];
+            return fitted;
+        }
+
         void _SetupSharedMaterials()
         {
             materialCount = materialUpdateList.Length;
@@ -1599,7 +1688,7 @@ namespace RBI
             {
                 MeshRenderer renderer = propMeshList[i];
                 string texName = shaderPropMainTexList[baseIndexProp + i];
-                if (renderer == null || name == null || name.Length == 0)
+                if (renderer == null || texName == null || texName.Length == 0)
                     continue;
 
                 bool useMatIndex = propMaterialOverrideList[i] == 1;
