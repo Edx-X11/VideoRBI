@@ -149,14 +149,14 @@ namespace RBI
             if (view != null && view.camera != null)
             {
                 Undo.RecordObject(instance.transform, "Place " + instance.name);
-                Transform cam = view.camera.transform;
-                Vector3 pos = view.pivot;
-                pos.y = Mathf.Max(pos.y, 0f);
-                instance.transform.position = pos;
-                Vector3 facing = cam.forward;
+                instance.transform.position = FloorBelow(view.pivot);
+
+                // Face the camera, snapped to the nearest 90 degrees so the player sits square to the world.
+                Vector3 facing = view.camera.transform.forward;
                 facing.y = 0f;
-                if (facing.sqrMagnitude > 0.001f)
-                    instance.transform.rotation = Quaternion.LookRotation(facing.normalized, Vector3.up);
+                float yaw = facing.sqrMagnitude > 0.001f ? Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg : 0f;
+                yaw = Mathf.Round(yaw / 90f) * 90f;
+                instance.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
 
             Selection.activeGameObject = instance;
@@ -164,6 +164,15 @@ namespace RBI
             if (view != null)
                 view.FrameSelected();
             return instance;
+        }
+
+        /// <summary>The first surface below a point (or ground level), so new players stand on the floor.</summary>
+        static Vector3 FloorBelow(Vector3 point)
+        {
+            Vector3 start = point + Vector3.up * 2f;
+            if (Physics.Raycast(start, Vector3.down, out RaycastHit hit, 500f, ~0, QueryTriggerInteraction.Ignore))
+                return hit.point;
+            return new Vector3(point.x, 0f, point.z);
         }
 
         /// <summary>
