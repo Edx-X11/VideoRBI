@@ -168,6 +168,12 @@ namespace RBI
             }
 
             Selection.activeGameObject = instance;
+
+            // Synced players get a URL Info Resolver, so the Info tab can show video titles.
+            SyncPlayer sync = instance.GetComponentInChildren<SyncPlayer>();
+            if (sync && sync.urlInfoResolver == null)
+                VideoRbiManager.AddUrlInfoResolverToScene(false);
+            Selection.activeGameObject = instance;
             EditorGUIUtility.PingObject(instance);
             if (view != null)
                 view.FrameSelected();
@@ -297,9 +303,27 @@ namespace RBI
         void OnFocus() => Repaint();
         void OnHierarchyChange() => Repaint();
 
+        void OnEnable()
+        {
+            titleStyle = null;
+            EditorApplication.playModeStateChanged += ResetStyles;
+        }
+
+        void OnDisable()
+        {
+            EditorApplication.playModeStateChanged -= ResetStyles;
+        }
+
+        // Unity drops the pictures behind cached styles when Play mode starts or stops, so build them again.
+        void ResetStyles(PlayModeStateChange change)
+        {
+            titleStyle = null;
+            Repaint();
+        }
+
         void MakeStyles()
         {
-            if (titleStyle != null)
+            if (titleStyle != null && buttonStyle != null && buttonStyle.normal.background != null)
                 return;
             titleStyle = new GUIStyle(EditorStyles.boldLabel) { fontSize = 22 };
             titleStyle.normal.textColor = Petal2;
