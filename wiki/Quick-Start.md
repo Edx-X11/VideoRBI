@@ -44,3 +44,13 @@ The setup window also builds three venue layouts from the standard Sync Video Pl
 
 Everything is placed relative to the player, so move the booth, pads, desk or queue wherever your world needs them.
 
+## Themes
+
+VideoRBI comes in **E_DX Rose** (the default), and neutral **Black** and **Gray** for worlds that want something plainer.
+Open **VideoRBI > Theme** (or the **Theme** button in the setup window):
+
+- **Use … for new players** sets your project's theme. Every player you add after that, including the club and event layouts, comes in that theme. It's saved with your project.
+- **Apply … to every player in this scene** re-skins the players already there: controls, Options panel, queue, the now-playing banner, the loading, error and audio screens, the idle logo and the audio ring.
+
+Colours and screen pictures you've changed yourself are left alone, and Undo works as normal. You can switch back and forth as often as you like.
+

@@ -133,7 +133,7 @@ public static class URLUtil
         if (host == "")
             return false;
 
-        string[] trusted = TrustedSites.Split(' ');
+        string[] trusted = TrustedSites.Split(new char[] { ' ' });
         for (int i = 0; i < trusted.Length; i++)
         {
             if (HostMatches(host, trusted[i], false))

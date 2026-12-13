@@ -20,7 +20,7 @@ namespace RBI
         SerializedProperty muteToggleOffProperty;
         SerializedProperty volumeSliderProperty;
 
-        string[] buttonBgImagePaths = new string[]
+        static readonly string[] buttonBgImagePaths = new string[]
         {
             "ControlArea/VolumeGroup/MuteButton",
             "ControlArea/VolumeGroup/ResyncButton",
@@ -28,7 +28,7 @@ namespace RBI
             "ControlArea/VolumeGroup/OptionsButton",
         };
 
-        string[] buttonIconImagePaths = new string[]
+        static readonly string[] buttonIconImagePaths = new string[]
         {
             "ControlArea/VolumeGroup/MuteButton/IconMuted",
             "ControlArea/VolumeGroup/MuteButton/IconVolume",
@@ -36,14 +36,14 @@ namespace RBI
             "ControlArea/VolumeGroup/OptionsButton/IconOptions",
         };
 
-        string[] sliderBgImagePaths = new string[] {
+        static readonly string[] sliderBgImagePaths = new string[] {
             "ControlArea/VolumeGroup/Background",
         };
 
-        string[] volumeFillBgPaths = new string[] {
+        static readonly string[] volumeFillBgPaths = new string[] {
             "ControlArea/VolumeGroup/Slider/Fill Area/Fill",
         };
-        string[] volumeHandleBgPaths = new string[] {
+        static readonly string[] volumeHandleBgPaths = new string[] {
             "ControlArea/VolumeGroup/Slider/Handle Slide Area/Handle",
         };
 
@@ -87,7 +87,12 @@ namespace RBI
 
         void UpdateColors()
         {
-            LocalControlsSlim pc = (LocalControlsSlim)serializedObject.targetObject;
+            ApplyColors((LocalControlsSlim)serializedObject.targetObject);
+        }
+
+        /// <summary>Paints the colour profile onto the controls' images and text. Used by the theme switcher too.</summary>
+        internal static void ApplyColors(LocalControlsSlim pc)
+        {
             if (pc == null)
             {
                 Debug.LogWarning("Could not find gameobject");

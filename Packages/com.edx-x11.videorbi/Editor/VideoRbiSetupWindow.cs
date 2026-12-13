@@ -175,6 +175,9 @@ namespace RBI
                 AddUrlInfoResolver(sync);
             // Every player gets the audio ring: hidden until an audio-only stream plays.
             VideoRbiManager.AddAudioRing(instance.GetComponentInChildren<RBIVideoPlayer>(true));
+            // The project's theme (E_DX Rose is what the prefabs already are).
+            if (VideoRbiTheme.Current != VideoRbiThemeId.Rose)
+                VideoRbiTheme.Apply(instance, VideoRbiTheme.Current);
             Selection.activeGameObject = instance;
             EditorGUIUtility.PingObject(instance);
             if (view != null)
@@ -458,6 +461,8 @@ namespace RBI
                 GUILayout.BeginHorizontal();
                 Color old = GUI.backgroundColor;
                 GUI.backgroundColor = Night3;
+                if (GUILayout.Button("Theme: " + VideoRbiTheme.Label(VideoRbiTheme.Current), buttonStyle))
+                    VideoRbiThemeWindow.Open();
                 if (GUILayout.Button("Repair players", buttonStyle))
                     EditorApplication.delayCall += VideoRbiManager.Repair;
                 if (GUILayout.Button("Wiki", buttonStyle))

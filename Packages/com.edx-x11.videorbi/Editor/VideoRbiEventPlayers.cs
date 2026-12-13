@@ -166,6 +166,9 @@ namespace RBI
 
         static GameObject Finish(Parts p, string message)
         {
+            // Crowd pads, side screens and the banner were added after the theme was applied, so apply it again.
+            if (VideoRbiTheme.Current != VideoRbiThemeId.Rose)
+                VideoRbiTheme.Apply(p.root, VideoRbiTheme.Current);
             Selection.activeGameObject = p.root;
             EditorGUIUtility.PingObject(p.root);
             if (SceneView.lastActiveSceneView != null)

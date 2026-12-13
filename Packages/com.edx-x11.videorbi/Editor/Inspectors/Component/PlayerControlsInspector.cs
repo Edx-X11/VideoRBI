@@ -102,34 +102,34 @@ namespace RBI
         SerializedProperty optionsPanelProperty;
         SerializedProperty playlistPanelProperty;
 
-        string[] backgroundImagePaths = new string[] {
+        static readonly string[] backgroundImagePaths = new string[] {
             "MainPanel/Background",
             "InfoPanel/Background"
         };
-        string[] backgroundTitleImagePaths = new string[]
+        static readonly string[] backgroundTitleImagePaths = new string[]
         {
             "InfoPanel/VersionInfo",
         };
-        string[] sliderBgImagePaths = new string[] {
+        static readonly string[] sliderBgImagePaths = new string[] {
             "MainPanel/UpperRow/VolumeGroup/Background",
             "MainPanel/LowerRow/InputProgress/Background",
             "InfoPanel/Fields/CurrentVideo/InputField",
             "InfoPanel/Fields/LastVideo/InputField",
         };
-        string[] volumeFillBgPaths = new string[] {
+        static readonly string[] volumeFillBgPaths = new string[] {
             "MainPanel/UpperRow/VolumeGroup/Slider/Fill Area/Fill",
         };
-        string[] volumeHandleBgPaths = new string[] {
+        static readonly string[] volumeHandleBgPaths = new string[] {
             "MainPanel/UpperRow/VolumeGroup/Slider/Handle Slide Area/Handle",
         };
-        string[] trackerFillBgPaths = new string[] {
+        static readonly string[] trackerFillBgPaths = new string[] {
             "MainPanel/LowerRow/InputProgress/TrackingSlider/Fill Area/Fill",
             "MainPanel/LowerRow/InputProgress/SyncSlider/Fill Area/Fill",
         };
-        string[] trackerHandleBgPaths = new string[] {
+        static readonly string[] trackerHandleBgPaths = new string[] {
             "MainPanel/LowerRow/InputProgress/TrackingSlider/Handle Slide Area/Handle",
         };
-        string[] buttonBgImagePaths = new string[] {
+        static readonly string[] buttonBgImagePaths = new string[] {
             "MainPanel/UpperRow/VolumeGroup/MuteButton",
             "MainPanel/UpperRow/SyncGroup/ResyncButton",
             "MainPanel/UpperRow/ControlGroup/PrevButton",
@@ -151,7 +151,7 @@ namespace RBI
             "InfoPanel/Fields/CurrentVideo/InputField/PlayButton",
             "InfoPanel/Fields/LastVideo/InputField/PlayButton",
         };
-        string[] buttonIconImagePaths = new string[]
+        static readonly string[] buttonIconImagePaths = new string[]
         {
             "MainPanel/UpperRow/VolumeGroup/MuteButton/IconMuted",
             "MainPanel/UpperRow/VolumeGroup/MuteButton/IconVolume",
@@ -171,17 +171,17 @@ namespace RBI
             "InfoPanel/Fields/CurrentVideo/InputField/PlayButton/IconPlay",
             "InfoPanel/Fields/LastVideo/InputField/PlayButton/IconPlay",
         };
-        string[] generalTextPaths = new string[]
+        static readonly string[] generalTextPaths = new string[]
         {
             "InfoPanel/VersionInfo/Text",
         };
-        string[] mainTextPaths = new string[]
+        static readonly string[] mainTextPaths = new string[]
         {
             "MainPanel/LowerRow/InputProgress/StatusText",
             "MainPanel/LowerRow/InputProgress/InputField/TextMask/Text",
             "MainPanel/LowerRow/InputProgress/InputField/TextMask/Placeholder",
         };
-        string[] subTextPaths = new string[]
+        static readonly string[] subTextPaths = new string[]
         {
             "MainPanel/LowerRow/InputProgress/QueuedText",
             "MainPanel/LowerRow/InputProgress/PlaylistText",
@@ -189,7 +189,7 @@ namespace RBI
             "MainPanel/LowerRow/InputProgress/TitleText",
             "MainPanel/LowerRow/InputProgress/OffsetText",
         };
-        string[] subTextIconPaths = new string[]
+        static readonly string[] subTextIconPaths = new string[]
         {
             "MainPanel/LowerRow/InputProgress/PlayerAccess/IconMaster",
             "MainPanel/LowerRow/InputProgress/PlayerAccess/IconWhitelist",
@@ -446,7 +446,12 @@ namespace RBI
 
         void UpdateColors()
         {
-            PlayerControls pc = (PlayerControls)serializedObject.targetObject;
+            ApplyColors((PlayerControls)serializedObject.targetObject);
+        }
+
+        /// <summary>Paints the colour profile onto the controls' images and text. Used by the theme switcher too.</summary>
+        internal static void ApplyColors(PlayerControls pc)
+        {
             if (pc == null)
             {
                 Debug.LogWarning("Could not find gameobject");
