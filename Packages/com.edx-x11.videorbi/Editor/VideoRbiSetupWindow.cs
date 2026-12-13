@@ -173,6 +173,8 @@ namespace RBI
             SyncPlayer sync = instance.GetComponentInChildren<SyncPlayer>();
             if (sync && sync.urlInfoResolver == null)
                 VideoRbiManager.AddUrlInfoResolverToScene(false);
+            // Every player gets the audio ring: hidden until an audio-only stream plays.
+            VideoRbiManager.AddAudioRing(instance.GetComponentInChildren<RBIVideoPlayer>(true));
             Selection.activeGameObject = instance;
             EditorGUIUtility.PingObject(instance);
             if (view != null)

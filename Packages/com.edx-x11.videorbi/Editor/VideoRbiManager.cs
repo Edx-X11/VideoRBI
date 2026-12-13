@@ -747,6 +747,89 @@ namespace RBI
             Undo.CollapseUndoOperations(undoGroup);
         }
 
+        [MenuItem("GameObject/VideoRBI/Components/Audio Ring", false, 255)]
+        public static void AddAudioRingMenu()
+        {
+            RBIVideoPlayer vp = GetVideoPlayer();
+            if (!vp)
+            {
+                EditorUtility.DisplayDialog("VideoRBI", "Select a VideoRBI player in the Hierarchy first.", "OK");
+                return;
+            }
+            GameObject ring = AddAudioRing(vp);
+            if (ring)
+                EditorGUIUtility.PingObject(ring);
+        }
+
+        /// <summary>
+        /// Adds the audio ring overlay to a player's main screen: a quad, hidden until an audio-only
+        /// stream plays, whose bars follow AudioLink. Returns the existing ring if there is one.
+        /// </summary>
+        public static GameObject AddAudioRing(RBIVideoPlayer vp)
+        {
+            if (!vp)
+                return null;
+
+            ScreenManager sm = vp.GetComponentInChildren<ScreenManager>(true);
+            if (!sm)
+                return null;
+
+            if (sm.audioOnlyObjects != null)
+            {
+                foreach (GameObject existing in sm.audioOnlyObjects)
+                    if (existing && existing.name == "Audio Ring")
+                        return existing;
+            }
+
+            MeshRenderer screen = null;
+            if (sm.propMeshList != null)
+            {
+                foreach (MeshRenderer r in sm.propMeshList)
+                    if (r) { screen = r; break; }
+            }
+            if (!screen)
+            {
+                Debug.LogWarning("[VideoRBI] Couldn't find this player's screen to add the audio ring to.");
+                return null;
+            }
+
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>("Packages/com.edx-x11.videorbi/Runtime/Materials/AudioRing.mat");
+
+            Undo.SetCurrentGroupName("Add Audio Ring");
+            int undoGroup = Undo.GetCurrentGroup();
+
+            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(ring.GetComponent<Collider>());
+            ring.name = "Audio Ring";
+            Undo.RegisterCreatedObjectUndo(ring, "Add Audio Ring");
+            Undo.SetTransformParent(ring.transform, screen.transform, "Parent Audio Ring");
+            ring.transform.localPosition = new Vector3(0, 0, -0.002f);
+            ring.transform.localRotation = Quaternion.identity;
+            ring.transform.localScale = Vector3.one;
+            ring.layer = screen.gameObject.layer;
+
+            MeshRenderer mr = ring.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            ring.SetActive(false);
+
+            Undo.RecordObject(sm, "Register Audio Ring");
+            GameObject[] list = sm.audioOnlyObjects ?? new GameObject[0];
+            GameObject[] grown = new GameObject[list.Length + 1];
+            list.CopyTo(grown, 0);
+            grown[list.Length] = ring;
+            sm.audioOnlyObjects = grown;
+            EditorUtility.SetDirty(sm);
+            if (PrefabUtility.IsPartOfPrefabInstance(sm))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sm);
+
+            Undo.CollapseUndoOperations(undoGroup);
+            return ring;
+        }
+
         [MenuItem("GameObject/VideoRBI/Components/Dependent Source", false, 253)]
         public static void AddDependentSourceToScene()
         {
