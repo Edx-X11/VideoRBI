@@ -6,7 +6,7 @@
 same moment, with playlists, queues, livestreams, AudioLink and access control built in. Styled in
 [E_DX Rose](https://github.com/Edx-X11/E_DX-Rose).
 
-Website and install button: **https://edx-x11.github.io/VideoRBI/** · Guides: **[the wiki](https://github.com/Edx-X11/VideoRBI/wiki)**
+Website and install button: **https://videorbi.etworks.xyz/** · Guides: **[the wiki](https://github.com/Edx-X11/VideoRBI/wiki)**
 
 > VideoRBI started as a fork of [VideoTXL](https://github.com/vrctxl/VideoTXL) by Texelsaur (MIT licence).
 > It has since been renamed, restyled and given its own shared library, CommonRBI, so it needs nothing from
@@ -15,8 +15,8 @@ Website and install button: **https://edx-x11.github.io/VideoRBI/** · Guides: *
 ## Install
 
 1. In the VRChat Creator Companion, add this listing (Settings, Packages, Add Repository):
-   `https://edx-x11.github.io/VideoRBI/vpm.json`
-   or press **Add to VCC** on the [website](https://edx-x11.github.io/VideoRBI/).
+   `https://videorbi.etworks.xyz/vpm.json`
+   or press **Add to VCC** on the [website](https://videorbi.etworks.xyz/).
 2. Open your world project, go to **Manage Project**, and add **VideoRBI**. **CommonRBI** comes with it.
 3. In Unity, use **GameObject > VideoRBI > Sync Video Player**.
 

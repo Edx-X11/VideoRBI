@@ -11,7 +11,7 @@ SHA-256 only changes when the package does.
 import hashlib, html, json, os, shutil, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = "https://edx-x11.github.io/VideoRBI"
+PAGES = "https://videorbi.etworks.xyz"
 LISTING_URL = f"{PAGES}/vpm.json"
 PACKAGES = ["com.edx-x11.commonrbi", "com.edx-x11.videorbi"]
 LISTING = {
