@@ -12,6 +12,8 @@ The first VideoRBI release. It starts from VideoTXL 2.6.0-beta.2 (MIT) and chang
   player zones and the editor helpers.
 - **E_DX Rose look:** Rose control colours (the new default Rose colour profile), new Rose placeholder screens and
   idle screen, and a new icon set.
+- **Setup window and VideoRBI menu:** a VideoRBI menu at the top of Unity and a setup window that opens on first import,
+  adds a player in one click, and can make your own prefab copies (variants) in `Assets/VideoRBI/Prefabs`.
 - **Website and Creator Companion listing** at https://edx-x11.github.io/VideoRBI/.
 - **Removed:** the legacy zone components (`CompoundZoneTrigger`, `ZoneMembership`); use a Tracked Zone Trigger for
   the playback zone. Texelsaur's demo scenes were removed from the development project.

@@ -1,0 +1,405 @@
+// VideoRBI - setup window and top-level menu.
+// Copyright (c) 2026 Maddie/Matta (E_DX). MIT licence: see LICENSE.md in this package.
+
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace RBI
+{
+    /// <summary>
+    /// The "VideoRBI" menu in Unity's top bar, and a setup window that opens once
+    /// per project the first time VideoRBI is imported.
+    /// </summary>
+    [InitializeOnLoad]
+    public class VideoRbiSetupWindow : EditorWindow
+    {
+        const string PackageRoot = "Packages/com.edx-x11.videorbi";
+        const string PrefabRoot = PackageRoot + "/Runtime/Prefabs";
+        const string AssetsPrefabRoot = "Assets/VideoRBI/Prefabs";
+        const string WikiUrl = "https://github.com/Edx-X11/VideoRBI/wiki";
+        const string RepoUrl = "https://github.com/Edx-X11/VideoRBI";
+
+        // E_DX Rose
+        static readonly Color Night1 = Hex(0x160c12);
+        static readonly Color Night2 = Hex(0x24131b);
+        static readonly Color Night3 = Hex(0x331a26);
+        static readonly Color Petal1 = Hex(0xb9a0a7);
+        static readonly Color Petal2 = Hex(0xf1dfe3);
+        static readonly Color Bloom0 = Hex(0xc46b78);
+        static readonly Color Bloom1 = Hex(0xe7a3ad);
+
+        struct PlayerChoice
+        {
+            public string title;
+            public string about;
+            public string path;
+            public bool recommended;
+        }
+
+        static readonly PlayerChoice[] Players =
+        {
+            new PlayerChoice {
+                title = "Sync Video Player",
+                about = "Everyone in the instance watches the same video. Comes with a screen, controls, playlist and queue. Start here.",
+                path = PrefabRoot + "/Sync Video Player.prefab",
+                recommended = true },
+            new PlayerChoice {
+                title = "Sync Video Player (full)",
+                about = "The synced player with every optional part already wired up: audio profiles, URL remapper, access control.",
+                path = PrefabRoot + "/Other Video Players/Sync Video Player Full.prefab" },
+            new PlayerChoice {
+                title = "Basic Sync Video Player",
+                about = "A small synced player with just a screen and a URL box. Good for side rooms.",
+                path = PrefabRoot + "/Other Video Players/Basic Sync Video Player.prefab" },
+            new PlayerChoice {
+                title = "Local Video Player (AVPro)",
+                about = "Plays for each person on their own, not synced. Handles livestreams. Good for looping background video.",
+                path = PrefabRoot + "/Other Video Players/Local Video Player AVPro.prefab" },
+            new PlayerChoice {
+                title = "Local Video Player (Unity)",
+                about = "Plays for each person on their own, using Unity's video player. Best for short clips on a loop.",
+                path = PrefabRoot + "/Other Video Players/Local Video Player Unity.prefab" },
+        };
+
+        // Prefab folders copied by "Make my prefab copies". Internal building blocks stay in the package.
+        static readonly string[] CopySkip =
+        {
+            "/UI/Internal/",
+            "/Component/Audio Source/",
+            "/Component/Property Maps/",
+            "/Component/RTBlank.prefab",
+        };
+
+        Vector2 scroll;
+        GUIStyle titleStyle, headStyle, bodyStyle, cardStyle, buttonStyle, smallStyle;
+
+        static VideoRbiSetupWindow()
+        {
+            EditorApplication.delayCall += OpenOnFirstImport;
+        }
+
+        static string FirstRunKey => "VideoRBI.SetupShown." + Application.dataPath.GetHashCode().ToString("x");
+
+        static void OpenOnFirstImport()
+        {
+            if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+            if (EditorPrefs.GetBool(FirstRunKey, false))
+                return;
+            EditorPrefs.SetBool(FirstRunKey, true);
+            Open();
+        }
+
+        // ---- Top-level menu ------------------------------------------------
+
+        [MenuItem("VideoRBI/Setup Window", false, 0)]
+        public static void Open()
+        {
+            VideoRbiSetupWindow w = GetWindow<VideoRbiSetupWindow>(false, "VideoRBI", true);
+            w.minSize = new Vector2(420, 520);
+            w.Show();
+        }
+
+        [MenuItem("VideoRBI/Add Sync Video Player to Scene", false, 20)]
+        public static void MenuAddSync() => AddPlayer(Players[0].path);
+
+        [MenuItem("VideoRBI/Add Other Player/Sync Video Player (full)", false, 21)]
+        public static void MenuAddFull() => AddPlayer(Players[1].path);
+
+        [MenuItem("VideoRBI/Add Other Player/Basic Sync Video Player", false, 22)]
+        public static void MenuAddBasic() => AddPlayer(Players[2].path);
+
+        [MenuItem("VideoRBI/Add Other Player/Local Video Player (AVPro)", false, 23)]
+        public static void MenuAddLocalAVPro() => AddPlayer(Players[3].path);
+
+        [MenuItem("VideoRBI/Add Other Player/Local Video Player (Unity)", false, 24)]
+        public static void MenuAddLocalUnity() => AddPlayer(Players[4].path);
+
+        [MenuItem("VideoRBI/Make My Prefab Copies in Assets", false, 40)]
+        public static void MenuMakeCopies() => MakePrefabCopies(true);
+
+        [MenuItem("VideoRBI/Show Package Prefabs", false, 41)]
+        public static void MenuShowPrefabs() => Ping(PrefabRoot);
+
+        [MenuItem("VideoRBI/Repair Players in Scene", false, 60)]
+        public static void MenuRepair() => VideoRbiManager.Repair();
+
+        [MenuItem("VideoRBI/Help (Wiki)", false, 80)]
+        public static void MenuWiki() => Application.OpenURL(WikiUrl);
+
+        // ---- Actions -------------------------------------------------------
+
+        /// <summary>Adds a player to the scene root, in front of the Scene view camera, and selects it.</summary>
+        public static GameObject AddPlayer(string path)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+            {
+                EditorUtility.DisplayDialog("VideoRBI", "Couldn't find the prefab:\n" + path + "\n\nTry reimporting the VideoRBI package.", "OK");
+                return null;
+            }
+
+            GameObject instance = MenuUtil.AddPrefabToScene(path);
+            if (!instance)
+                return null;
+
+            SceneView view = SceneView.lastActiveSceneView;
+            if (view != null && view.camera != null)
+            {
+                Undo.RecordObject(instance.transform, "Place " + instance.name);
+                Transform cam = view.camera.transform;
+                Vector3 pos = view.pivot;
+                pos.y = Mathf.Max(pos.y, 0f);
+                instance.transform.position = pos;
+                Vector3 facing = cam.forward;
+                facing.y = 0f;
+                if (facing.sqrMagnitude > 0.001f)
+                    instance.transform.rotation = Quaternion.LookRotation(facing.normalized, Vector3.up);
+            }
+
+            Selection.activeGameObject = instance;
+            EditorGUIUtility.PingObject(instance);
+            if (view != null)
+                view.FrameSelected();
+            return instance;
+        }
+
+        /// <summary>
+        /// Creates prefab variants of the usable VideoRBI prefabs under Assets/VideoRBI/Prefabs.
+        /// Variants keep their link to the package, so package updates still reach them.
+        /// </summary>
+        public static int MakePrefabCopies(bool showResult)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { PrefabRoot });
+            List<string> sources = new List<string>();
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                bool skip = false;
+                foreach (string s in CopySkip)
+                    if (path.Contains(s)) { skip = true; break; }
+                if (!skip)
+                    sources.Add(path);
+            }
+
+            int made = 0, existing = 0;
+            try
+            {
+                AssetDatabase.StartAssetEditing();
+                for (int i = 0; i < sources.Count; i++)
+                {
+                    string src = sources[i];
+                    string rel = src.Substring(PrefabRoot.Length).TrimStart('/');
+                    string dst = AssetsPrefabRoot + "/" + rel;
+
+                    EditorUtility.DisplayProgressBar("VideoRBI", "Making " + rel, (float)i / sources.Count);
+
+                    if (File.Exists(dst))
+                    {
+                        existing++;
+                        continue;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst));
+
+                    GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(src);
+                    if (!asset)
+                        continue;
+                    GameObject temp = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+                    try
+                    {
+                        if (PrefabUtility.SaveAsPrefabAsset(temp, dst) != null)
+                            made++;
+                    }
+                    finally
+                    {
+                        DestroyImmediate(temp);
+                    }
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+                EditorUtility.ClearProgressBar();
+                AssetDatabase.Refresh();
+            }
+
+            Ping(AssetsPrefabRoot);
+
+            if (showResult)
+            {
+                string msg = made > 0
+                    ? $"Made {made} prefab copies in {AssetsPrefabRoot}."
+                    : $"Your prefab copies are already in {AssetsPrefabRoot}.";
+                if (made > 0 && existing > 0)
+                    msg += $"\n{existing} were already there and were left alone.";
+                msg += "\n\nThey're prefab variants, so they still get fixes when the VideoRBI package updates. Anything you change on them is kept.";
+                EditorUtility.DisplayDialog("VideoRBI", msg, "OK");
+            }
+            return made;
+        }
+
+        static void Ping(string folder)
+        {
+            Object obj = AssetDatabase.LoadAssetAtPath<Object>(folder);
+            if (!obj)
+                return;
+            EditorUtility.FocusProjectWindow();
+            Selection.activeObject = obj;
+            EditorGUIUtility.PingObject(obj);
+        }
+
+        static int PlayersInScene()
+        {
+            int count = 0;
+            Scene scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid())
+                return 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                count += root.GetComponentsInChildren<RBIVideoPlayer>(true).Length;
+            return count;
+        }
+
+        static string PackageVersion()
+        {
+            UnityEditor.PackageManager.PackageInfo info = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(PackageRoot);
+            return info != null ? info.version : "";
+        }
+
+        // ---- Window --------------------------------------------------------
+
+        void OnFocus() => Repaint();
+        void OnHierarchyChange() => Repaint();
+
+        void MakeStyles()
+        {
+            if (titleStyle != null)
+                return;
+            titleStyle = new GUIStyle(EditorStyles.boldLabel) { fontSize = 22 };
+            titleStyle.normal.textColor = Petal2;
+            headStyle = new GUIStyle(EditorStyles.boldLabel) { fontSize = 13 };
+            headStyle.normal.textColor = Bloom1;
+            bodyStyle = new GUIStyle(EditorStyles.wordWrappedLabel) { fontSize = 12, richText = true };
+            bodyStyle.normal.textColor = Petal2;
+            smallStyle = new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = true };
+            smallStyle.normal.textColor = Petal1;
+            cardStyle = new GUIStyle(EditorStyles.helpBox) { padding = new RectOffset(10, 10, 8, 10), margin = new RectOffset(0, 0, 4, 4) };
+            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 12, fixedHeight = 26 };
+        }
+
+        void OnGUI()
+        {
+            MakeStyles();
+            EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), Night1);
+
+            scroll = EditorGUILayout.BeginScrollView(scroll);
+            GUILayout.BeginVertical(new GUIStyle { padding = new RectOffset(16, 16, 14, 16) });
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("VideoRBI", titleStyle);
+            GUILayout.FlexibleSpace();
+            string version = PackageVersion();
+            if (version != "")
+                GUILayout.Label("v" + version, smallStyle, GUILayout.ExpandWidth(false));
+            GUILayout.EndHorizontal();
+            GUILayout.Label("A video player for VRChat worlds, in E_DX Rose.", smallStyle);
+            GUILayout.Space(10);
+
+            // Scene status
+            int inScene = PlayersInScene();
+            Card(() =>
+            {
+                GUILayout.Label("This scene", headStyle);
+                GUILayout.Label(inScene == 0
+                    ? "No VideoRBI player yet. Pick one below and it'll be placed where your Scene view is looking."
+                    : $"{inScene} VideoRBI player{(inScene == 1 ? " is" : "s are")} in this scene. Select one to set its URL, screen and access in the Inspector.", bodyStyle);
+            });
+
+            GUILayout.Space(6);
+            GUILayout.Label("Add a player", headStyle);
+
+            foreach (PlayerChoice p in Players)
+            {
+                PlayerChoice choice = p;
+                Card(() =>
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label(choice.title, new GUIStyle(bodyStyle) { fontStyle = FontStyle.Bold });
+                    if (choice.recommended)
+                    {
+                        GUILayout.FlexibleSpace();
+                        GUILayout.Label("Recommended", new GUIStyle(smallStyle) { normal = { textColor = Bloom1 } }, GUILayout.ExpandWidth(false));
+                    }
+                    GUILayout.EndHorizontal();
+                    GUILayout.Label(choice.about, smallStyle);
+                    GUILayout.Space(4);
+                    Color old = GUI.backgroundColor;
+                    GUI.backgroundColor = choice.recommended ? Bloom0 : Night3;
+                    if (GUILayout.Button("Add to scene", buttonStyle))
+                        EditorApplication.delayCall += () => AddPlayer(choice.path);
+                    GUI.backgroundColor = old;
+                });
+            }
+
+            GUILayout.Space(6);
+            GUILayout.Label("Prefabs", headStyle);
+            Card(() =>
+            {
+                bool haveCopies = AssetDatabase.IsValidFolder(AssetsPrefabRoot);
+                GUILayout.Label(haveCopies
+                    ? $"Your copies are in <b>{AssetsPrefabRoot}</b>. Drag any of them into the scene."
+                    : "VideoRBI's prefabs live inside the package. Make your own copies in <b>Assets/VideoRBI/Prefabs</b> to drag them in and change them. They still get package updates.", bodyStyle);
+                GUILayout.Space(4);
+                GUILayout.BeginHorizontal();
+                Color old = GUI.backgroundColor;
+                GUI.backgroundColor = Night3;
+                if (GUILayout.Button(haveCopies ? "Add any missing copies" : "Make my prefab copies", buttonStyle))
+                    EditorApplication.delayCall += () => MakePrefabCopies(true);
+                if (GUILayout.Button(haveCopies ? "Show my copies" : "Show package prefabs", buttonStyle))
+                    Ping(haveCopies ? AssetsPrefabRoot : PrefabRoot);
+                GUI.backgroundColor = old;
+                GUILayout.EndHorizontal();
+            });
+
+            GUILayout.Space(6);
+            GUILayout.Label("More", headStyle);
+            Card(() =>
+            {
+                GUILayout.Label("Extra parts (playlists, queue, audio profiles, access control, video sources) are under <b>GameObject → VideoRBI</b>, or right-click in the Hierarchy.", smallStyle);
+                GUILayout.Space(4);
+                GUILayout.BeginHorizontal();
+                Color old = GUI.backgroundColor;
+                GUI.backgroundColor = Night3;
+                if (GUILayout.Button("Repair players", buttonStyle))
+                    EditorApplication.delayCall += VideoRbiManager.Repair;
+                if (GUILayout.Button("Wiki", buttonStyle))
+                    Application.OpenURL(WikiUrl);
+                if (GUILayout.Button("GitHub", buttonStyle))
+                    Application.OpenURL(RepoUrl);
+                GUI.backgroundColor = old;
+                GUILayout.EndHorizontal();
+            });
+
+            GUILayout.Space(8);
+            GUILayout.Label("Open this again any time from the VideoRBI menu at the top of Unity.", smallStyle);
+
+            GUILayout.EndVertical();
+            EditorGUILayout.EndScrollView();
+        }
+
+        void Card(System.Action body)
+        {
+            Rect r = EditorGUILayout.BeginVertical(cardStyle);
+            if (Event.current.type == EventType.Repaint)
+            {
+                EditorGUI.DrawRect(r, Night2);
+                EditorGUI.DrawRect(new Rect(r.x, r.y, 3, r.height), Bloom0);
+            }
+            body();
+            EditorGUILayout.EndVertical();
+        }
+
+        static Color Hex(int rgb) => new Color(((rgb >> 16) & 0xff) / 255f, ((rgb >> 8) & 0xff) / 255f, (rgb & 0xff) / 255f);
+    }
+}
