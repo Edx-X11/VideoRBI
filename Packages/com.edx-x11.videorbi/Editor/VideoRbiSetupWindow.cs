@@ -157,7 +157,7 @@ namespace RBI
             if (view != null && view.camera != null)
             {
                 Undo.RecordObject(instance.transform, "Place " + instance.name);
-                instance.transform.position = FloorBelow(view.pivot);
+                instance.transform.position = FloorBelow(view.pivot, instance);
 
                 // Face the camera, snapped to the nearest 90 degrees so the player sits square to the world.
                 Vector3 facing = view.camera.transform.forward;
@@ -170,9 +170,9 @@ namespace RBI
             Selection.activeGameObject = instance;
 
             // Synced players get a URL Info Resolver, so the Info tab can show video titles.
-            SyncPlayer sync = instance.GetComponentInChildren<SyncPlayer>();
+            SyncPlayer sync = instance.GetComponentInChildren<SyncPlayer>(true);
             if (sync && sync.urlInfoResolver == null)
-                VideoRbiManager.AddUrlInfoResolverToScene(false);
+                AddUrlInfoResolver(sync);
             // Every player gets the audio ring: hidden until an audio-only stream plays.
             VideoRbiManager.AddAudioRing(instance.GetComponentInChildren<RBIVideoPlayer>(true));
             Selection.activeGameObject = instance;
@@ -190,13 +190,39 @@ namespace RBI
             instance.name = GameObjectUtility.GetUniqueNameForSibling(instance.transform.parent, name);
         }
 
-        /// <summary>The first surface below a point (or ground level), so new players stand on the floor.</summary>
-        static Vector3 FloorBelow(Vector3 point)
+        /// <summary>The first surface below a point (or ground level), so new players stand on the floor.
+        /// Ignores the new player's own colliders.</summary>
+        static Vector3 FloorBelow(Vector3 point, GameObject ignore)
         {
             Vector3 start = point + Vector3.up * 2f;
-            if (Physics.Raycast(start, Vector3.down, out RaycastHit hit, 500f, ~0, QueryTriggerInteraction.Ignore))
-                return hit.point;
-            return new Vector3(point.x, 0f, point.z);
+            RaycastHit[] hits = Physics.RaycastAll(start, Vector3.down, 500f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            Vector3 floor = new Vector3(point.x, 0f, point.z);
+            foreach (RaycastHit hit in hits)
+            {
+                if (ignore && hit.collider.transform.IsChildOf(ignore.transform))
+                    continue;
+                if (hit.distance < best)
+                {
+                    best = hit.distance;
+                    floor = hit.point;
+                }
+            }
+            return floor;
+        }
+
+        /// <summary>Adds a URL Info Resolver under this player and connects it.</summary>
+        static void AddUrlInfoResolver(SyncPlayer sync)
+        {
+            GameObject resolverObj = MenuUtil.AddPrefabToObject(
+                "Packages/com.edx-x11.videorbi/Runtime/Prefabs/Component/URL Info Resolver.prefab", sync.transform);
+            if (!resolverObj)
+                return;
+            Undo.RecordObject(sync, "Set URL Info Resolver");
+            sync.urlInfoResolver = resolverObj.GetComponent<UrlInfoResolver>();
+            EditorUtility.SetDirty(sync);
+            if (PrefabUtility.IsPartOfPrefabInstance(sync))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sync);
         }
 
         /// <summary>
@@ -218,9 +244,9 @@ namespace RBI
             }
 
             int made = 0, existing = 0;
+            // Saved one at a time (no StartAssetEditing): SaveAsPrefabAsset can fail inside a batch.
             try
             {
-                AssetDatabase.StartAssetEditing();
                 for (int i = 0; i < sources.Count; i++)
                 {
                     string src = sources[i];
@@ -253,7 +279,6 @@ namespace RBI
             }
             finally
             {
-                AssetDatabase.StopAssetEditing();
                 EditorUtility.ClearProgressBar();
                 AssetDatabase.Refresh();
             }

@@ -768,6 +768,14 @@ namespace RBI
             float duration = videoMux.VideoDuration;
             float target = Mathf.Clamp(_GetTargetTime(0) + localOffset, 0f, duration);
             float off = videoMux.VideoTime - target;
+
+            // In the last couple of seconds AVPro can trip over a seek; the video is about to end anyway.
+            if (duration - target < 2 || duration - videoMux.VideoTime < 2)
+            {
+                lastResyncMessage = "Already in sync";
+                return;
+            }
+
             if (_usingDebug) _DebugLog($"Resync: jumping {off:N2}s to {target:N2}");
 
             videoMux._VideoSetTime(target);
