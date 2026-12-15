@@ -10,7 +10,8 @@
   Console shows yt-dlp's own reason (its first `ERROR:` line), so "Sign in to confirm you're not a bot",
   "HTTP Error 403" and a bad link each read as what they are, with the version of VRChat's yt-dlp beside it.
 - **YouTube failures say so on the player:** a YouTube link that fails shows "YouTube link failed, try again later"
-  instead of "Invalid URL or source offline". YouTube is often broken on VRChat's side, not in your world.
+  instead of "Invalid URL or source offline", and keeps saying so after the retries run out (other sites still say
+  "Couldn't play this link"). YouTube is often broken on VRChat's side, not in your world.
 - **FAQ: why YouTube is only 360p**, and why replacing yt-dlp.exe yourself doesn't fix a YouTube outage.
 
 **Fixed**

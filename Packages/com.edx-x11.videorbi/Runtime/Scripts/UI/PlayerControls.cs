@@ -972,7 +972,7 @@ namespace RBI
                     if (!loadActive && videoPlayer.blockedSite)
                         SetPlaceholderText("This site isn't allowed here");
                     else if (!loadActive && videoPlayer.gaveUp)
-                        SetPlaceholderText("Couldn't play this link");
+                        SetPlaceholderText(URLUtil.IsYoutubeUrl(videoPlayer.currentUrl) ? "YouTube link failed, try again later" : "Couldn't play this link");
                     else if (!loadActive)
                     {
                         VideoManager manager = videoPlayer.VideoManager;

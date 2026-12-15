@@ -264,7 +264,7 @@ namespace RBI
                     if (videoPlayer.blockedSite)
                         SetPlaceholderText("This site isn't allowed here");
                     else if (videoPlayer.gaveUp)
-                        SetPlaceholderText("Couldn't play this link");
+                        SetPlaceholderText(URLUtil.IsYoutubeUrl(videoPlayer._GetUrl()) ? "YouTube link failed, try again later" : "Couldn't play this link");
                     else
                     switch (videoPlayer.localLastErrorCode)
                     {
