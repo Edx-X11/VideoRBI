@@ -102,6 +102,11 @@ namespace RBI
         [UdonSynced, FieldChangeCallback(nameof(HoldVideos))] bool _syncHoldVideos = false;
         bool _shadowHoldVideos = false;
 
+        // Set by the owner when it stops retrying the current link, so everyone's controls say so
+        // instead of still showing "Retrying as stream". Cleared with the next video.
+        [UdonSynced] bool _syncGaveUp = false;
+        bool _shadowGaveUp = false;
+
         //[NonSerialized]
         //public int localPlayerState = VIDEO_STATE_STOPPED;
         //[NonSerialized]
@@ -974,6 +979,7 @@ namespace RBI
             _syncUrlSourceIndex = urlSourceIndex;
             _syncVideoNumber += isOwner ? 1 : 2;
             _loadedVideoNumber = _syncVideoNumber;
+            _syncGaveUp = false;
             // Only a new link starts the retry count again. Resetting on a video/stream fallback let a YouTube link
             // that fails on both sources switch back and forth forever without ever reaching Max Retries.
             if (!isFallbackPlay)
@@ -1321,6 +1327,7 @@ namespace RBI
                 _UpdatePlayerState(VIDEO_STATE_PLAYING);
 
                 _syncOwnerPlaying = true;
+                _syncGaveUp = false;
                 RequestSerialization();
 
                 if (currentUrlSource)
@@ -1625,6 +1632,11 @@ namespace RBI
                 bool endOfStream = videoErrorClass == VideoErrorClass.RBI && videoMux.LastErrorRBI == VideoErrorRBI.RetryEndStream;
                 bool giveUp = action == VideoErrorAction.Retry && !endOfStream && !_AllowRetry(_syncUrl);
                 if (giveUp && _usingDebug) _DebugLog($"Giving up on this link after {retryCount} retries");
+                if (giveUp)
+                {
+                    _syncGaveUp = true;
+                    RequestSerialization();
+                }
 
                 _UpdateHandlers(EVENT_VIDEO_STATE_UPDATE);
 
@@ -1781,6 +1793,7 @@ namespace RBI
         protected override void _CaptureSyncShadow()
         {
             _shadowHoldVideos = _syncHoldVideos;
+            _shadowGaveUp = _syncGaveUp;
             _shadowLocked = _syncLocked;
             _shadowOwnerPaused = _syncOwnerPaused;
             _shadowOwnerPlaying = _syncOwnerPlaying;
@@ -1804,6 +1817,7 @@ namespace RBI
         protected override void _RestoreSyncShadow()
         {
             _syncHoldVideos = _shadowHoldVideos;
+            _syncGaveUp = _shadowGaveUp;
             _syncLocked = _shadowLocked;
             _syncOwnerPaused = _shadowOwnerPaused;
             _syncOwnerPlaying = _shadowOwnerPlaying;
@@ -1860,6 +1874,15 @@ namespace RBI
 
             if (_syncVideoNumber == _loadedVideoNumber)
             {
+                if (_syncGaveUp && !gaveUp)
+                {
+                    if (_usingDebug) _DebugLog("Owner stopped retrying this link");
+                    gaveUp = true;
+                    streamFallback = false;
+                    videoFallback = false;
+                    _pendingLoadTime = 0;
+                }
+
                 if (_syncPlaybackNumber == _syncVideoNumber && _videoReady)
                     _waitForSync = true;
 

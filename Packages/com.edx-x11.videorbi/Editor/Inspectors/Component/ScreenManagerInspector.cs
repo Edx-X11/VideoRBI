@@ -460,6 +460,7 @@ namespace RBI
 
             EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
             IntegrationsSection();
+            AudioRingSection();
 
             // ---
 
@@ -602,6 +603,31 @@ namespace RBI
             }
 
             return !vertical;
+        }
+
+        // The audio ring only moves when AudioLink is in the scene and an Audio Manager feeds it: say so, with a fix.
+        private void AudioRingSection()
+        {
+            ScreenManager sm = (ScreenManager)target;
+            bool hasRing = false;
+            if (sm.audioOnlyObjects != null)
+                foreach (GameObject obj in sm.audioOnlyObjects)
+                    if (obj) { hasRing = true; break; }
+            if (!hasRing)
+                return;
+
+            string problem = null;
+            if (!VideoRbiManager.FindAudioLink())
+                problem = "No AudioLink in this scene, so the audio ring's bars won't move.";
+            else if (!VideoRbiManager.IsAudioLinkFed())
+                problem = "AudioLink is in the scene but no video player feeds it, so the audio ring's bars won't move.";
+            if (problem == null)
+                return;
+
+            EditorGUILayout.Space();
+            EditorGUILayout.HelpBox(problem, MessageType.Warning, true);
+            if (GUILayout.Button("Add and link AudioLink"))
+                VideoRbiManager.SetUpAudioLink(sm.videoPlayer);
         }
 
         private void IntegrationsSection()

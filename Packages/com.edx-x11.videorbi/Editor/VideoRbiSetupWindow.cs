@@ -174,7 +174,9 @@ namespace RBI
             if (sync && sync.urlInfoResolver == null)
                 AddUrlInfoResolver(sync);
             // Every player gets the audio ring: hidden until an audio-only stream plays.
-            VideoRbiManager.AddAudioRing(instance.GetComponentInChildren<RBIVideoPlayer>(true));
+            RBIVideoPlayer ringPlayer = instance.GetComponentInChildren<RBIVideoPlayer>(true);
+            if (VideoRbiManager.AddAudioRing(ringPlayer))
+                VideoRbiManager.OfferAudioLink(ringPlayer);
             // The project's theme (E_DX Rose is what the prefabs already are).
             if (VideoRbiTheme.Current != VideoRbiThemeId.Rose)
                 VideoRbiTheme.Apply(instance, VideoRbiTheme.Current);

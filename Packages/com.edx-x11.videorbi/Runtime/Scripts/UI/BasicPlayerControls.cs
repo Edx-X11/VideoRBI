@@ -185,6 +185,18 @@ namespace RBI
             videoPlayer._SetTargetTime(targetTime);
         }
 
+        /// <summary>What the link box says once the player has stopped retrying a link.</summary>
+        string _GaveUpMessage()
+        {
+            VRCUrl url = videoPlayer._GetUrl();
+            string link = url != null ? url.Get() : "";
+            if (URLUtil.IsYoutubeUrl(link))
+                return "YouTube link failed, try again later";
+            if (URLUtil.LooksLikeWebPage(link))
+                return "That's a web page, not a video or stream link";
+            return "Couldn't play this link";
+        }
+
         void _SetStatusOverride(string msg, float timeout)
         {
             statusOverride = msg;
@@ -264,7 +276,7 @@ namespace RBI
                     if (videoPlayer.blockedSite)
                         SetPlaceholderText("This site isn't allowed here");
                     else if (videoPlayer.gaveUp)
-                        SetPlaceholderText(URLUtil.IsYoutubeUrl(videoPlayer._GetUrl()) ? "YouTube link failed, try again later" : "Couldn't play this link");
+                        SetPlaceholderText(_GaveUpMessage());
                     else
                     switch (videoPlayer.localLastErrorCode)
                     {
