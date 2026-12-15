@@ -20,6 +20,18 @@ Ordinary videos (not livestreams) play in Play mode as usual.
 The player was set to **Stream** (AVPro) in Unity's Play mode. Switch it to **Auto** or **Video** to test ordinary
 videos in Unity, or use **Build & Test** to try the Stream player.
 
+## Why is YouTube only 360p?
+
+At the moment (December 2026) VRChat can only play YouTube's combined 360p format: the higher-quality YouTube
+formats come as separate video and audio, which VRChat's players don't join together. The player's **Max
+Resolution** can't raise it, because there's nothing higher in the format VRChat can use.
+
+Other sites and livestreams still play at full quality, including YouTube livestreams on the Stream player.
+
+When YouTube breaks for VRChat (a bot check, a format change), it's fixed on VRChat's side, when they update the
+`yt-dlp` they ship. Replacing `yt-dlp.exe` yourself doesn't fix it for your visitors: each player uses their own
+VRChat's copy. The player shows **YouTube link failed, try again later** when that happens.
+
 ## The Console says "USharpVideo YTDL", not "VideoRBI YTDL". Is that a problem?
 
 No. Another package in your project (USharpVideo) is resolving video links in the editor, and VideoRBI uses it rather

@@ -264,7 +264,7 @@ namespace RBI
                     if (videoPlayer.blockedSite)
                         SetPlaceholderText("This site isn't allowed here");
                     else if (videoPlayer.gaveUp)
-                        SetPlaceholderText("Couldn't play this link");
+                        SetPlaceholderText(URLUtil.IsYoutubeUrl(videoPlayer._GetUrl()) ? "YouTube link failed, try again later" : "Couldn't play this link");
                     else
                     switch (videoPlayer.localLastErrorCode)
                     {
@@ -275,7 +275,8 @@ namespace RBI
                             SetPlaceholderText("Video player error");
                             break;
                         case VideoError.InvalidURL:
-                            SetPlaceholderText("Invalid URL or source offline");
+                            // YouTube often breaks on VRChat's side (yt-dlp, bot checks), not in the world: say so rather than blame the link
+                            SetPlaceholderText(videoPlayer != null && URLUtil.IsYoutubeUrl(videoPlayer._GetUrl()) ? "YouTube link failed, try again later" : "Invalid URL or source offline");
                             break;
                         case VideoError.AccessDenied:
                             SetPlaceholderText("Video blocked, enable untrusted URLs");

@@ -51,6 +51,9 @@ namespace RBI
 
         [UdonSynced]
         VRCUrl _syncUrl = VRCUrl.Empty;
+
+        /// <summary>The link that's playing (or last tried), for the controls' messages.</summary>
+        public VRCUrl _GetUrl() { return _syncUrl; }
         VRCUrl _queuedUrl = VRCUrl.Empty;
 
         [UdonSynced]

@@ -1,5 +1,38 @@
 # Changelog
 
+## VideoRBI 1.2.1-Blatter
+
+> Says why YouTube said no
+
+**New**
+
+- **Failed links say why in the Console.** In Unity, every failed link used to read as "Invalid URL". Now the
+  Console shows yt-dlp's own reason (its first `ERROR:` line), so "Sign in to confirm you're not a bot",
+  "HTTP Error 403" and a bad link each read as what they are, with the version of VRChat's yt-dlp beside it.
+- **YouTube failures say so on the player:** a YouTube link that fails shows "YouTube link failed, try again later"
+  instead of "Invalid URL or source offline", and keeps saying so after the retries run out (other sites still say
+  "Couldn't play this link"). YouTube is often broken on VRChat's side, not in your world.
+- **FAQ: why YouTube is only 360p**, and why replacing yt-dlp.exe yourself doesn't fix a YouTube outage.
+
+**Fixed**
+
+- **A stuck yt-dlp no longer waits forever.** After 20 seconds it's stopped, the player gets an error and the
+  Console says yt-dlp took too long. Leaving Play mode now stops any yt-dlp still running (before, it was only let
+  go of and kept running in the background). On Windows the whole yt-dlp process tree is stopped, not just its
+  launcher, so nothing is left running afterwards.
+- **The same 20 seconds apply when another tool fetches links** (USharpVideo's editor resolver, if it's in your
+  project): if it never answers, the player shows an error and the Console says the other tool didn't return a link.
+- The repo's test project moves to VRChat SDK 3.10.7 (UdonSharp and ClientSim now come inside it). The package
+  itself still works from SDK 3.8.0.
+
+**Privacy**
+
+- **Links and IP addresses are taken out** of yt-dlp's error line before it's logged, because they can hold your IP.
+  Only the site a video comes from is ever logged, as before.
+- **HTTPS is checked again:** the editor no longer runs yt-dlp with `--no-check-certificate`.
+- **A link with a quote mark or line break is refused** with a plain message, rather than passed to yt-dlp, so a
+  link can't slip extra options into it.
+
 ## VideoRBI 1.2.0-Haar
 
 > Your night, your name in lights
