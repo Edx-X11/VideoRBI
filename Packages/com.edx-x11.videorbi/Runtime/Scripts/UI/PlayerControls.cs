@@ -988,7 +988,8 @@ namespace RBI
                                         SetPlaceholderText("Video player error");
                                         break;
                                     case VideoError.InvalidURL:
-                                        SetPlaceholderText(_FailedOnYouTube() ? "YouTube link failed, try again later" : "Invalid URL or source offline");
+                                        // YouTube often breaks on VRChat's side (yt-dlp, bot checks), not in the world: say so rather than blame the link
+                                        SetPlaceholderText(videoPlayer != null && URLUtil.IsYoutubeUrl(videoPlayer.currentUrl) ? "YouTube link failed, try again later" : "Invalid URL or source offline");
                                         break;
                                     case VideoError.AccessDenied:
                                         SetPlaceholderText("Video blocked, enable untrusted URLs");
@@ -1338,14 +1339,5 @@ namespace RBI
 
             provider._WriteInfo(logChannel, message);
         }
-    
-        // YouTube often breaks on VRChat's side (its yt-dlp, YouTube's bot checks), not in the world: say so rather
-        // than blame the link.
-        private bool _FailedOnYouTube()
-        {
-            if (videoPlayer == null || videoPlayer.currentUrl == null) return false;
-            string u = videoPlayer.currentUrl.Get().ToLower();
-            return u.Contains("youtube.com/") || u.Contains("youtu.be/") || u.Contains("music.youtube.com");
-        }
-}
+    }
 }

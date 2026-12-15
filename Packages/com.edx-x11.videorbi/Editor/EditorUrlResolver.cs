@@ -136,7 +136,7 @@ namespace RBI.Video.Internal
             // A quote would end the link inside the command line and let the rest be read as more yt-dlp options.
             if (link.IndexOf('"') >= 0 || link.IndexOf('\n') >= 0 || link.IndexOf('\r') >= 0)
             {
-                Debug.LogWarning("[<color=#A7D147>VideoRBI YTDL</color>] That link contains a quote or a line break, so it wasn't passed to yt-dlp.", videoPlayer);
+                Debug.LogWarning("[<color=#A7D147>VideoRBI YTDL</color>] That link has a quote mark (\") or a line break in it, so it wasn't passed to yt-dlp. Check the link and try again.", videoPlayer);
                 errorCallback(VideoError.InvalidURL);
                 return;
             }
@@ -175,9 +175,10 @@ namespace RBI.Video.Internal
                 if (Time.realtimeSinceStartup - start > TimeoutSeconds)
                 {
                     try { ytdlProcess.Kill(); } catch (Exception) { }
+                    try { ytdlProcess.Dispose(); } catch (Exception) { }
                     _runningYtdlProcesses.Remove(ytdlProcess);
                     lock (_errors) _errors.Remove(ytdlProcess);
-                    Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] yt-dlp took over {TimeoutSeconds:0} s on '{originalUrl}' and was stopped. {VersionNote()}", videoPlayer);
+                    Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] yt-dlp took too long on '{originalUrl}' (over {TimeoutSeconds:0} seconds), so it was stopped. {VersionNote()}", videoPlayer);
                     errorCallback(VideoError.Unknown);
                     yield break;
                 }
@@ -188,13 +189,16 @@ namespace RBI.Video.Internal
 
             string resolvedURL = ytdlProcess.StandardOutput.ReadLine();
             ytdlProcess.WaitForExit();   // lets the last stderr lines arrive
-            string stderr;
+            System.Text.StringBuilder sb;
             lock (_errors)
             {
-                _errors.TryGetValue(ytdlProcess, out var sb);
+                _errors.TryGetValue(ytdlProcess, out sb);
                 _errors.Remove(ytdlProcess);
-                lock (sb ?? new System.Text.StringBuilder()) stderr = sb != null ? sb.ToString() : "";
             }
+            string stderr = "";
+            if (sb != null)
+                lock (sb) stderr = sb.ToString();
+            ytdlProcess.Dispose();
 
             // If a URL fails to resolve, yt-dlp writes why to stderr and nothing to stdout
             if (string.IsNullOrEmpty(resolvedURL))
@@ -265,7 +269,7 @@ namespace RBI.Video.Internal
                 }
                 catch (Exception) { }
             }
-            return $"(yt-dlp {_version}, VRChat's copy: it updates itself when VRChat starts; YouTube outages are fixed on VRChat's side, not by replacing it.)";
+            return $"VRChat's yt-dlp is {_version}. It updates itself when VRChat starts; a YouTube outage is fixed on VRChat's side, not by replacing it.";
         }
 
         private static bool IsStreamLink(string url)

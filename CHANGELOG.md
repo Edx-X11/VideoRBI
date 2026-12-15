@@ -2,18 +2,32 @@
 
 ## VideoRBI 1.2.1-Blatter
 
+> Says why YouTube said no
+
+**New**
+
+- **Failed links say why in the Console.** In Unity, every failed link used to read as "Invalid URL". Now the
+  Console shows yt-dlp's own reason (its first `ERROR:` line), so "Sign in to confirm you're not a bot",
+  "HTTP Error 403" and a bad link each read as what they are, with the version of VRChat's yt-dlp beside it.
+- **YouTube failures say so on the player:** a YouTube link that fails shows "YouTube link failed, try again later"
+  instead of "Invalid URL or source offline". YouTube is often broken on VRChat's side, not in your world.
+- **FAQ: why YouTube is only 360p**, and why replacing yt-dlp.exe yourself doesn't fix a YouTube outage.
+
 **Fixed**
 
-- **Failed links say why in the Console.** In the editor, a failed link logged nothing useful: every failure read
-  as "Invalid URL". The resolver now reads yt-dlp's error output and logs its first `ERROR:` line, so "Sign in to
-  confirm you're not a bot", "HTTP Error 403" and a bad link each read as what they are. Links and IP addresses are
-  taken out of the line first, because they can hold the viewer's IP. The log also shows yt-dlp's version.
-- **A stuck yt-dlp no longer waits forever.** After 20 seconds it's stopped and the player gets an error. Leaving
-  Play mode now stops any yt-dlp still running (before, it was only let go of and kept running).
-- **No more `--no-check-certificate`.** The editor's yt-dlp checks HTTPS certificates again; it never needed that.
-- **A link with a quote or line break is refused** rather than passed to yt-dlp, so a link can't add yt-dlp options.
-- **YouTube failures say so:** a YouTube link that fails shows "YouTube link failed, try again later" instead of
-  "Invalid URL or source offline". YouTube is often broken on VRChat's side, not in your world.
+- **A stuck yt-dlp no longer waits forever.** After 20 seconds it's stopped, the player gets an error and the
+  Console says yt-dlp took too long. Leaving Play mode now stops any yt-dlp still running (before, it was only let
+  go of and kept running in the background).
+- The repo's test project moves to VRChat SDK 3.10.7 (UdonSharp and ClientSim now come inside it). The package
+  itself still works from SDK 3.8.0.
+
+**Privacy**
+
+- **Links and IP addresses are taken out** of yt-dlp's error line before it's logged, because they can hold your IP.
+  Only the site a video comes from is ever logged, as before.
+- **HTTPS is checked again:** the editor no longer runs yt-dlp with `--no-check-certificate`.
+- **A link with a quote mark or line break is refused** with a plain message, rather than passed to yt-dlp, so a
+  link can't slip extra options into it.
 
 ## VideoRBI 1.2.0-Haar
 
