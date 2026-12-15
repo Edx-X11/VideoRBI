@@ -18,6 +18,8 @@
 - **A stuck yt-dlp no longer waits forever.** After 20 seconds it's stopped, the player gets an error and the
   Console says yt-dlp took too long. Leaving Play mode now stops any yt-dlp still running (before, it was only let
   go of and kept running in the background).
+- **The same 20 seconds apply when another tool fetches links** (USharpVideo's editor resolver, if it's in your
+  project): if it never answers, the player shows an error and the Console says the other tool didn't return a link.
 - The repo's test project moves to VRChat SDK 3.10.7 (UdonSharp and ClientSim now come inside it). The package
   itself still works from SDK 3.8.0.
 

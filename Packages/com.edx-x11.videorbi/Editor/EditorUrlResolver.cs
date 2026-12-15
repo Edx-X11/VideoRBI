@@ -66,8 +66,34 @@ namespace RBI.Video.Internal
             if (otherResolver != null)
             {
                 VRCUnityVideoPlayer.StartResolveURLCoroutine = (url, resolution, videoPlayer, urlResolvedCallback, errorCallback) =>
+                {
+                    // The other tool gets the same 20 s as our own yt-dlp: if it never answers, the player shows an
+                    // error instead of waiting forever. Whichever comes first (its answer or the timeout) wins; a
+                    // late answer is dropped.
+                    var pending = new Pending();
+                    string original = url == null ? "" : url.ToString();
                     otherResolver(url, resolution, videoPlayer,
-                        resolvedURL => PassOn(url.ToString(), resolvedURL, videoPlayer, urlResolvedCallback), errorCallback);
+                        resolvedURL =>
+                        {
+                            if (pending.done || videoPlayer == null) return;
+                            pending.done = true;
+                            try { PassOn(original, resolvedURL, videoPlayer, urlResolvedCallback); }
+                            catch (Exception e) { Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] Couldn't hand the link to the player: {e.Message}"); }
+                        },
+                        error =>
+                        {
+                            if (pending.done || videoPlayer == null) return;
+                            pending.done = true;
+                            try { errorCallback(error); }
+                            catch (Exception e) { Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] Couldn't pass the error to the player: {e.Message}"); }
+                        });
+                    var behaviour = videoPlayer as MonoBehaviour;
+                    if (!pending.done && behaviour != null && behaviour.isActiveAndEnabled)
+                    {
+                        behaviour.StartCoroutine(OtherResolverTimeout(pending, videoPlayer, errorCallback));
+                        _registeredBehaviours.Add(behaviour);
+                    }
+                };
                 _undoHook = () => VRCUnityVideoPlayer.StartResolveURLCoroutine = otherResolver;
                 return;
             }
@@ -165,6 +191,20 @@ namespace RBI.Video.Internal
             ((MonoBehaviour)videoPlayer).StartCoroutine(URLResolveCoroutine(url.ToString(), ytdlProcess, videoPlayer, urlResolvedCallback, errorCallback));
 
             _registeredBehaviours.Add((MonoBehaviour)videoPlayer);
+        }
+
+        /// <summary>Whether a link request has been answered (by the other tool, or by our timeout).</summary>
+        private class Pending { public bool done; }
+
+        private static IEnumerator OtherResolverTimeout(Pending pending, UnityEngine.Object videoPlayer, Action<VideoError> errorCallback)
+        {
+            yield return new WaitForSecondsRealtime(TimeoutSeconds);
+            if (pending.done || videoPlayer == null)
+                yield break;
+            pending.done = true;
+            Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] Another tool (e.g. USharpVideo) didn't return a link in {TimeoutSeconds:0} s", videoPlayer);
+            try { errorCallback(VideoError.Unknown); }
+            catch (Exception e) { Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] Couldn't pass the error to the player: {e.Message}"); }
         }
 
         private static IEnumerator URLResolveCoroutine(string originalUrl, System.Diagnostics.Process ytdlProcess, UnityEngine.Object videoPlayer, Action<string> urlResolvedCallback, Action<VideoError> errorCallback)
