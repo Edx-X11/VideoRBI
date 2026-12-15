@@ -758,7 +758,82 @@ namespace RBI
             }
             GameObject ring = AddAudioRing(vp);
             if (ring)
+            {
+                OfferAudioLink(vp);
                 EditorGUIUtility.PingObject(ring);
+            }
+        }
+
+        const string AudioLinkAddMenu = "Tools/AudioLink/Add AudioLink Prefab to Scene";
+
+        /// <summary>The scene's AudioLink, or null when there isn't one.</summary>
+        public static UdonBehaviour FindAudioLink()
+        {
+            return RBIUdon.FindExternal(null, "AudioLink");
+        }
+
+        /// <summary>True when some VideoRBI Audio Manager in the scene feeds AudioLink.</summary>
+        public static bool IsAudioLinkFed()
+        {
+            foreach (AudioManager manager in Object.FindObjectsOfType<AudioManager>(true))
+                if (manager && manager.audioLinkSystem)
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Gets the audio ring moving: adds AudioLink to the scene when the AudioLink package is installed and
+        /// the scene has none, then links it to this player's Audio Manager, unless another Audio Manager
+        /// already feeds it (two would fight over it). Returns true when the ring will follow the music.
+        /// </summary>
+        public static bool SetUpAudioLink(RBIVideoPlayer vp)
+        {
+            UdonBehaviour audioLink = FindAudioLink();
+            if (!audioLink)
+            {
+                if (!EditorApplication.ExecuteMenuItem(AudioLinkAddMenu))
+                {
+                    Debug.LogWarning("[VideoRBI] AudioLink isn't installed, so the audio ring can't follow the music. Add the AudioLink package in the VRChat Creator Companion.");
+                    return false;
+                }
+                audioLink = FindAudioLink();
+                if (!audioLink)
+                    return false;
+            }
+
+            if (IsAudioLinkFed())
+                return true;
+
+            AudioManager manager = vp ? vp.GetComponentInChildren<AudioManager>(true) : null;
+            if (!manager)
+            {
+                Debug.LogWarning("[VideoRBI] This player has no Audio Manager, so it can't feed AudioLink. Use a Sync Video Player for the audio ring.");
+                return false;
+            }
+
+            Undo.RecordObject(manager, "Link AudioLink");
+            manager.audioLinkSystem = audioLink;
+            EditorUtility.SetDirty(manager);
+            if (PrefabUtility.IsPartOfPrefabInstance(manager))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(manager);
+            Debug.Log($"[VideoRBI] Linked AudioLink to {vp.name}'s Audio Manager: the audio ring now follows the music.");
+            return true;
+        }
+
+        /// <summary>Asks before adding AudioLink to the scene; links it straight away when it's already there.</summary>
+        public static void OfferAudioLink(RBIVideoPlayer vp)
+        {
+            if (!vp)
+                return;
+            if (FindAudioLink())
+            {
+                SetUpAudioLink(vp);
+                return;
+            }
+            if (EditorUtility.DisplayDialog("VideoRBI",
+                "The audio ring follows the music through AudioLink, and this scene doesn't have AudioLink yet. " +
+                "Add it and link it to this player?", "Add AudioLink", "Not now"))
+                SetUpAudioLink(vp);
         }
 
         /// <summary>

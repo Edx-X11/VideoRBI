@@ -168,6 +168,39 @@ public static class URLUtil
             || u.StartsWith("srt://") || u.Contains("vrcdn.live") || u.Contains("twitch.tv/") || u.Contains(".m3u8");
     }
 
+    /// <summary>
+    /// True for links that point at a web page rather than at a video or audio stream: a site's front
+    /// page, a folder (ends in "/") or a .html/.php page. The player can't play those, so after a failure
+    /// the controls say so (a radio station's home page instead of its stream link, for example).
+    /// YouTube and Twitch pages are left out: VRChat resolves those itself.
+    /// </summary>
+    public static bool LooksLikeWebPage(string url)
+    {
+        if (url == null || url == "")
+            return false;
+        string u = url.ToLower();
+        if (!u.StartsWith("http://") && !u.StartsWith("https://"))
+            return false;
+        if (IsYoutubeUrl(url) || u.Contains("twitch.tv/"))
+            return false;
+
+        int cut = u.IndexOf('?');
+        if (cut >= 0)
+            u = u.Substring(0, cut);
+        cut = u.IndexOf('#');
+        if (cut >= 0)
+            u = u.Substring(0, cut);
+
+        int pathStart = u.IndexOf('/', u.IndexOf("//") + 2);
+        if (pathStart < 0)
+            return true;
+        string path = u.Substring(pathStart);
+        if (path == "/" || path.EndsWith("/"))
+            return true;
+        return path.EndsWith(".html") || path.EndsWith(".htm") || path.EndsWith(".php")
+            || path.EndsWith(".asp") || path.EndsWith(".aspx");
+    }
+
     public static bool IsTwitchUrl(VRCUrl url)
     {
         if (url == null)

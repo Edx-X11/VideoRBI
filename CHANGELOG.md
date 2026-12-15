@@ -1,5 +1,17 @@
 # Changelog
 
+## VideoRBI 1.2.3-Smirr
+
+> Every client shows when it gives up
+
+### Fixed
+- When the Sync player stops retrying a link, every client's controls now say so. Before, the other clients kept showing "Video player error - Retrying as stream source" under the "Couldn't play this video" screen.
+- A link to a web page (a site's front page, a folder ending in "/", or an .html/.php page) now ends on "That's a web page, not a video or stream link" instead of a general error. Radio stations need their stream link, not their home page.
+
+### Added
+- Adding the audio ring, from the setup window or GameObject > VideoRBI > Components > Audio Ring, offers to add AudioLink to the scene and link it to the player, so the ring's bars move with the music.
+- The Screen Manager inspector warns when a player has an audio ring but no AudioLink is in the scene, or nothing feeds it, with an "Add and link AudioLink" button.
+
 ## VideoRBI 1.2.2-Smirr
 
 > Queue mode you can actually see
