@@ -958,8 +958,10 @@ namespace RBI
                 }
             }
 
-            // If fallback trigger is set, override source type this one time
-            if (fallbackSourceOverride != VideoSource.VIDEO_SOURCE_NONE)
+            // If fallback trigger is set, override source type this one time.
+            // A fallback replays the same link on the other source, so it keeps the retry count (see _ResetRetries below).
+            bool isFallbackPlay = fallbackSourceOverride != VideoSource.VIDEO_SOURCE_NONE;
+            if (isFallbackPlay)
             {
                 _syncVideoSource = fallbackSourceOverride;
                 fallbackSourceOverride = VideoSource.VIDEO_SOURCE_NONE;
@@ -972,7 +974,10 @@ namespace RBI
             _syncUrlSourceIndex = urlSourceIndex;
             _syncVideoNumber += isOwner ? 1 : 2;
             _loadedVideoNumber = _syncVideoNumber;
-            _ResetRetries();
+            // Only a new link starts the retry count again. Resetting on a video/stream fallback let a YouTube link
+            // that fails on both sources switch back and forth forever without ever reaching Max Retries.
+            if (!isFallbackPlay)
+                _ResetRetries();
             _syncOwnerPlaying = false;
             _syncOwnerPaused = false;
             _skipAdvanceNextTrack = false;
@@ -1584,6 +1589,15 @@ namespace RBI
 
             if (Networking.IsOwner(gameObject))
             {
+                // Each switch between video and stream counts as a retry, so a link that fails on both gives up.
+                if (syncFallback && (streamFallback || videoFallback) && !_AllowRetry(_syncUrl))
+                {
+                    if (_usingDebug) _DebugLog("No retries left for the video/stream fallback");
+                    streamFallback = false;
+                    videoFallback = false;
+                    syncFallback = false;
+                }
+
                 if (streamFallback || videoFallback)
                 {
                     if (_usingDebug) _DebugLog($"Retrying URL in {(streamFallback ? "stream" : "video")} mode");
