@@ -1,5 +1,20 @@
 # Changelog
 
+## VideoRBI 1.2.1-Blatter
+
+**Fixed**
+
+- **Failed links say why in the Console.** In the editor, a failed link logged nothing useful: every failure read
+  as "Invalid URL". The resolver now reads yt-dlp's error output and logs its first `ERROR:` line, so "Sign in to
+  confirm you're not a bot", "HTTP Error 403" and a bad link each read as what they are. Links and IP addresses are
+  taken out of the line first, because they can hold the viewer's IP. The log also shows yt-dlp's version.
+- **A stuck yt-dlp no longer waits forever.** After 20 seconds it's stopped and the player gets an error. Leaving
+  Play mode now stops any yt-dlp still running (before, it was only let go of and kept running).
+- **No more `--no-check-certificate`.** The editor's yt-dlp checks HTTPS certificates again; it never needed that.
+- **A link with a quote or line break is refused** rather than passed to yt-dlp, so a link can't add yt-dlp options.
+- **YouTube failures say so:** a YouTube link that fails shows "YouTube link failed, try again later" instead of
+  "Invalid URL or source offline". YouTube is often broken on VRChat's side, not in your world.
+
 ## VideoRBI 1.2.0-Haar
 
 > Your night, your name in lights

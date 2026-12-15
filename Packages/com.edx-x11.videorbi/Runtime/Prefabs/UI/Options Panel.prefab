@@ -6250,7 +6250,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: VideoRBI 1.2.0-Haar
+  m_Text: VideoRBI 1.2.1-Blatter
 --- !u!1 &4893902363205926727
 GameObject:
   m_ObjectHideFlags: 0

@@ -46,6 +46,11 @@ namespace RBI.Video.Internal
     {
         private static string _youtubeDLPath = "";
         private static HashSet<System.Diagnostics.Process> _runningYtdlProcesses = new HashSet<System.Diagnostics.Process>();
+        private static readonly Dictionary<System.Diagnostics.Process, System.Text.StringBuilder> _errors = new Dictionary<System.Diagnostics.Process, System.Text.StringBuilder>();
+        private static string _version;
+
+        /// <summary>How long yt-dlp may take before it's stopped and the link counts as failed.</summary>
+        private const float TimeoutSeconds = 20f;
         private static HashSet<MonoBehaviour> _registeredBehaviours = new HashSet<MonoBehaviour>();
         private static Action _undoHook;
 
@@ -96,14 +101,13 @@ namespace RBI.Video.Internal
             {
                 foreach (var process in _runningYtdlProcesses)
                 {
-                    if (!process.HasExited)
-                    {
-                        //Debug.Log("Closing YTDL process");
-                        process.Close();
-                    }
+                    // Kill, not Close: Close only lets go of the handle and leaves yt-dlp running.
+                    try { if (!process.HasExited) process.Kill(); } catch (Exception) { }
+                    try { process.Dispose(); } catch (Exception) { }
                 }
 
                 _runningYtdlProcesses.Clear();
+                lock (_errors) _errors.Clear();
 
                 // Apparently the URLResolveCoroutine will run after this method in some cases magically. So don't because the process will throw an exception.
                 foreach (MonoBehaviour behaviour in _registeredBehaviours)
@@ -128,18 +132,34 @@ namespace RBI.Video.Internal
             //    return;
             //}
 
+            string link = url == null ? "" : url.ToString();
+            // A quote would end the link inside the command line and let the rest be read as more yt-dlp options.
+            if (link.IndexOf('"') >= 0 || link.IndexOf('\n') >= 0 || link.IndexOf('\r') >= 0)
+            {
+                Debug.LogWarning("[<color=#A7D147>VideoRBI YTDL</color>] That link contains a quote or a line break, so it wasn't passed to yt-dlp.", videoPlayer);
+                errorCallback(VideoError.InvalidURL);
+                return;
+            }
+
             var ytdlProcess = new System.Diagnostics.Process();
 
             ytdlProcess.StartInfo.WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden;
             ytdlProcess.StartInfo.CreateNoWindow = true;
             ytdlProcess.StartInfo.UseShellExecute = false;
             ytdlProcess.StartInfo.RedirectStandardOutput = true;
+            ytdlProcess.StartInfo.RedirectStandardError = true;   // why it failed: bot check, 403, bad link...
             ytdlProcess.StartInfo.FileName = _youtubeDLPath;
-            ytdlProcess.StartInfo.Arguments = $"--no-check-certificate --no-cache-dir --rm-cache-dir -f \"mp4[height<=?{resolution}][protocol=https]/best[height<=?{resolution}][protocol=https]\" --get-url \"{url}\"";
+            ytdlProcess.StartInfo.Arguments = $"--no-cache-dir --rm-cache-dir -f \"mp4[height<=?{resolution}][protocol=https]/best[height<=?{resolution}][protocol=https]\" --get-url \"{link}\"";
 
             Debug.Log($"[<color=#A7D147>VideoRBI YTDL</color>] Attempting to resolve URL '{url}'");
 
+            var errors = new System.Text.StringBuilder();
+            lock (_errors) _errors[ytdlProcess] = errors;
+            // Read stderr as it comes (a full, unread pipe would stall yt-dlp).
+            ytdlProcess.ErrorDataReceived += (sender, e) => { if (e.Data != null) lock (errors) errors.AppendLine(e.Data); };
+
             ytdlProcess.Start();
+            ytdlProcess.BeginErrorReadLine();
             _runningYtdlProcesses.Add(ytdlProcess);
 
             ((MonoBehaviour)videoPlayer).StartCoroutine(URLResolveCoroutine(url.ToString(), ytdlProcess, videoPlayer, urlResolvedCallback, errorCallback));
@@ -149,16 +169,39 @@ namespace RBI.Video.Internal
 
         private static IEnumerator URLResolveCoroutine(string originalUrl, System.Diagnostics.Process ytdlProcess, UnityEngine.Object videoPlayer, Action<string> urlResolvedCallback, Action<VideoError> errorCallback)
         {
+            float start = Time.realtimeSinceStartup;
             while (!ytdlProcess.HasExited)
+            {
+                if (Time.realtimeSinceStartup - start > TimeoutSeconds)
+                {
+                    try { ytdlProcess.Kill(); } catch (Exception) { }
+                    _runningYtdlProcesses.Remove(ytdlProcess);
+                    lock (_errors) _errors.Remove(ytdlProcess);
+                    Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] yt-dlp took over {TimeoutSeconds:0} s on '{originalUrl}' and was stopped. {VersionNote()}", videoPlayer);
+                    errorCallback(VideoError.Unknown);
+                    yield break;
+                }
                 yield return new WaitForSeconds(0.1f);
+            }
 
             _runningYtdlProcesses.Remove(ytdlProcess);
 
             string resolvedURL = ytdlProcess.StandardOutput.ReadLine();
+            ytdlProcess.WaitForExit();   // lets the last stderr lines arrive
+            string stderr;
+            lock (_errors)
+            {
+                _errors.TryGetValue(ytdlProcess, out var sb);
+                _errors.Remove(ytdlProcess);
+                lock (sb ?? new System.Text.StringBuilder()) stderr = sb != null ? sb.ToString() : "";
+            }
 
-            // If a URL fails to resolve, YTDL will send error to stderror and nothing will be output to stdout
+            // If a URL fails to resolve, yt-dlp writes why to stderr and nothing to stdout
             if (string.IsNullOrEmpty(resolvedURL))
+            {
+                Debug.LogWarning($"[<color=#A7D147>VideoRBI YTDL</color>] Couldn't resolve '{originalUrl}': {Reason(stderr)} {VersionNote()}", videoPlayer);
                 errorCallback(VideoError.InvalidURL);
+            }
             else
                 PassOn(originalUrl, resolvedURL, videoPlayer, urlResolvedCallback);
         }
@@ -180,6 +223,49 @@ namespace RBI.Video.Internal
 
             Debug.Log($"[<color=#A7D147>VideoRBI YTDL</color>] Resolved '{originalUrl}' (video from {HostOf(resolvedURL)})");
             urlResolvedCallback(resolvedURL);
+        }
+
+        /// <summary>
+        /// The first "ERROR:" line yt-dlp printed (or its last line), with any links and IP addresses taken out:
+        /// they can hold the viewer's IP. So "Sign in to confirm you're not a bot", "HTTP Error 403" and a bad link
+        /// each read as what they are.
+        /// </summary>
+        internal static string Reason(string stderr)
+        {
+            if (string.IsNullOrEmpty(stderr))
+                return "yt-dlp gave no reason.";
+            string[] lines = stderr.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            string line = lines.FirstOrDefault(l => l.TrimStart().StartsWith("ERROR:")) ?? lines.LastOrDefault() ?? "";
+            line = System.Text.RegularExpressions.Regex.Replace(line, @"https?://\S+", "<link>");
+            line = System.Text.RegularExpressions.Regex.Replace(line, @"\b\d{1,3}(\.\d{1,3}){3}\b", "<ip>");
+            line = System.Text.RegularExpressions.Regex.Replace(line, @"\b[0-9a-fA-F]{1,4}(:[0-9a-fA-F]{0,4}){4,7}\b", "<ip>");
+            return line.Trim();
+        }
+
+        /// <summary>yt-dlp's version, asked once per session, so a failure shows whether VRChat's copy is out of date.</summary>
+        private static string VersionNote()
+        {
+            if (_version == null)
+            {
+                _version = "unknown";
+                try
+                {
+                    using (var p = new System.Diagnostics.Process())
+                    {
+                        p.StartInfo.FileName = _youtubeDLPath;
+                        p.StartInfo.Arguments = "--version";
+                        p.StartInfo.UseShellExecute = false;
+                        p.StartInfo.CreateNoWindow = true;
+                        p.StartInfo.RedirectStandardOutput = true;
+                        p.Start();
+                        string v = p.StandardOutput.ReadLine();
+                        if (!p.WaitForExit(5000)) p.Kill();
+                        if (!string.IsNullOrEmpty(v)) _version = v.Trim();
+                    }
+                }
+                catch (Exception) { }
+            }
+            return $"(yt-dlp {_version}, VRChat's copy: it updates itself when VRChat starts; YouTube outages are fixed on VRChat's side, not by replacing it.)";
         }
 
         private static bool IsStreamLink(string url)
