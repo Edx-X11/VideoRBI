@@ -610,7 +610,12 @@ namespace RBI
                 case RBIVideoPlayer.VIDEO_STATE_ERROR:
                     _inError = true;
                     _lastErrorCode = videoPlayer.lastErrorCode;
-                    _UpdateScreenMaterial(SCREEN_MODE_ERROR);
+                    // Already showing an error: the error itself may have changed (rate limited, then a player
+                    // error, then given up), so pick the screen again instead of keeping the first one.
+                    if (_screenMode == SCREEN_MODE_ERROR)
+                        _ResetCheckScreenMaterial();
+                    else
+                        _UpdateScreenMaterial(SCREEN_MODE_ERROR);
                     break;
             }
         }
@@ -644,8 +649,8 @@ namespace RBI
                         return SCREEN_INDEX_ERROR_BLOCKED;
                     else if (_lastErrorCode == VideoError.InvalidURL)
                         return SCREEN_INDEX_ERROR_INVALID;
-                    else if (_lastErrorCode == VideoError.RateLimited)
-                        return SCREEN_INDEX_ERROR_RATE;
+                    else if (_lastErrorCode == VideoError.RateLimited && !(videoPlayer && videoPlayer.gaveUp))
+                        return SCREEN_INDEX_ERROR_RATE;   // "Trying again shortly" only while it still will
                     return SCREEN_INDEX_ERROR;
                 case SCREEN_MODE_NORMAL:
                 default:

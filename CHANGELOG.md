@@ -1,5 +1,24 @@
 # Changelog
 
+## VideoRBI 1.2.2-Smirr
+
+> Queue mode you can actually see
+
+**Fixed**
+
+- **Queue mode is easy to see.** The ≡+ button next to the link box now fills with the accent colour while it's on.
+  Before, only its small icon changed from pale pink to a slightly deeper pink, so it looked as if the button did
+  nothing. In VRChat, press ≡+ before clicking the link box; if it doesn't light up, close the Enter URL box and
+  press it again.
+- **No more endless "Retrying as video / Retrying as stream".** A YouTube link that failed as a video was retried as a
+  stream and the other way round, and each switch reset the retry count, so it never gave up. Each switch now counts
+  as a retry, so after Max Retries the player stops on the error.
+- **The screen follows the error.** The screen kept the first error picture of a run, so it could still say
+  "Just a moment. Too many videos loading at once. Trying again shortly" after the controls had given up. It now
+  updates with each error, and shows the rate-limit picture only while another try is coming.
+- **Basic Sync Video Player is the right size.** Its prefab was built at 100 times the size (a 269 m screen). Its root
+  is now scaled to 0.01, giving a 2.7 m screen. Players already in a scene keep the scale you gave them.
+
 ## VideoRBI 1.2.1-Blatter
 
 > Says why YouTube said no

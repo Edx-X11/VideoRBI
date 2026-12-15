@@ -95,6 +95,12 @@ namespace RBI
         //bool addToQueue = false;
         bool sourcePanelOpen = false;
 
+        // The queue toggle's own background. In queue mode it fills with the accent colour so the mode is obvious:
+        // tinting only the small icon (pale pink to slightly deeper pink) was too subtle to notice.
+        Image queueButtonBackground;
+        Color queueButtonBackgroundColor;
+        Color queueIconOnColor = new Color(0.20f, 0.10f, 0.149f, 1f);
+
         int logChannel = -1;
 
         [NonSerialized]
@@ -123,6 +129,16 @@ namespace RBI
                 disabledColor = colorProfile.disabledColor;
                 activeColor = colorProfile.activeColor;
                 attentionColor = colorProfile.attentionColor;
+            }
+
+            if (queueInputControl)
+            {
+                queueButtonBackground = queueInputControl.GetComponent<Image>();
+                if (queueButtonBackground)
+                {
+                    queueButtonBackgroundColor = queueButtonBackground.color;
+                    queueIconOnColor = new Color(queueButtonBackgroundColor.r, queueButtonBackgroundColor.g, queueButtonBackgroundColor.b, 1f);
+                }
             }
 
             _SetIconColor(infoIcon, normalColor);
@@ -259,6 +275,8 @@ namespace RBI
             _SetIconColor(prevIcon, disabledColor);
             _SetIconColor(playlistIcon, disabledColor);
             _SetIconColor(queueIcon, disabledColor);
+            if (queueButtonBackground)
+                queueButtonBackground.color = queueButtonBackgroundColor;
 
             _SetIconEnabled(repeatOneIcon, false);
         }
@@ -900,12 +918,12 @@ namespace RBI
 
                 if (queueSupported && urlMode == UrlEntryMode.AddToQueue)
                 {
-                    _SetIconColor(queueIcon, activeColor);
+                    _SetQueueButtonLit(true);
                     SetPlaceholderText("Add Video URL to Queue...");
                 }
                 else
                 {
-                    _SetIconColor(queueIcon, normalColor);
+                    _SetQueueButtonLit(false);
                     SetPlaceholderText("Enter Video URL...");
                 }
             }
@@ -1123,6 +1141,15 @@ namespace RBI
         void SetStatusText(string msg)
         {
             _SetText(statusText, statusOverride != null ? statusOverride : msg);
+        }
+
+        void _SetQueueButtonLit(bool lit)
+        {
+            if (queueButtonBackground)
+            {
+                queueButtonBackground.color = lit ? new Color(activeColor.r, activeColor.g, activeColor.b, 1f) : queueButtonBackgroundColor;
+            }
+            _SetIconColor(queueIcon, lit ? (queueButtonBackground ? queueIconOnColor : activeColor) : normalColor);
         }
 
         void SetPlaceholderText(string msg)
