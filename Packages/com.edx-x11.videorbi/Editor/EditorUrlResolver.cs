@@ -127,8 +127,8 @@ namespace RBI.Video.Internal
             {
                 foreach (var process in _runningYtdlProcesses)
                 {
-                    // Kill, not Close: Close only lets go of the handle and leaves yt-dlp running.
-                    try { if (!process.HasExited) process.Kill(); } catch (Exception) { }
+                    // Stop it, not Close: Close only lets go of the handle and leaves yt-dlp running.
+                    StopYtdl(process);
                     try { process.Dispose(); } catch (Exception) { }
                 }
 
@@ -214,7 +214,7 @@ namespace RBI.Video.Internal
             {
                 if (Time.realtimeSinceStartup - start > TimeoutSeconds)
                 {
-                    try { ytdlProcess.Kill(); } catch (Exception) { }
+                    StopYtdl(ytdlProcess);
                     try { ytdlProcess.Dispose(); } catch (Exception) { }
                     _runningYtdlProcesses.Remove(ytdlProcess);
                     lock (_errors) _errors.Remove(ytdlProcess);
@@ -286,6 +286,34 @@ namespace RBI.Video.Internal
             return line.Trim();
         }
 
+        /// <summary>
+        /// Stops a yt-dlp run. On Windows yt-dlp.exe is a launcher that starts a second copy of itself,
+        /// and Kill() only stops the launcher, so the copy doing the work carried on until it gave up by itself.
+        /// taskkill /T stops the launcher and everything it started; Kill() stays as the fallback.
+        /// </summary>
+        private static void StopYtdl(System.Diagnostics.Process process)
+        {
+            try
+            {
+                if (process.HasExited)
+                    return;
+                if (Application.platform == RuntimePlatform.WindowsEditor)
+                {
+                    using (var taskkill = new System.Diagnostics.Process())
+                    {
+                        taskkill.StartInfo.FileName = Path.Combine(Environment.SystemDirectory, "taskkill.exe");
+                        taskkill.StartInfo.Arguments = $"/PID {process.Id} /T /F";
+                        taskkill.StartInfo.UseShellExecute = false;
+                        taskkill.StartInfo.CreateNoWindow = true;
+                        taskkill.Start();
+                        taskkill.WaitForExit(3000);
+                    }
+                }
+            }
+            catch (Exception) { }
+            try { if (!process.HasExited) process.Kill(); } catch (Exception) { }
+        }
+
         /// <summary>yt-dlp's version, asked once per session, so a failure shows whether VRChat's copy is out of date.</summary>
         private static string VersionNote()
         {
@@ -303,7 +331,7 @@ namespace RBI.Video.Internal
                         p.StartInfo.RedirectStandardOutput = true;
                         p.Start();
                         string v = p.StandardOutput.ReadLine();
-                        if (!p.WaitForExit(5000)) p.Kill();
+                        if (!p.WaitForExit(5000)) StopYtdl(p);
                         if (!string.IsNullOrEmpty(v)) _version = v.Trim();
                     }
                 }
