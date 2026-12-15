@@ -1,4 +1,4 @@
-// VideoRBI - themes: E_DX Rose (default), neutral Black and neutral Gray.
+// VideoRBI - themes: E_DX Rose (default), E_DX Rose Dawn (light), neutral Black and neutral Gray.
 // Copyright (c) 2026 Maddie/Matta (E_DX). MIT licence: see LICENSE.md in this package.
 
 using System;
@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace RBI
 {
-    public enum VideoRbiThemeId { Rose, Black, Gray }
+    public enum VideoRbiThemeId { Rose, Dawn, Black, Gray }
 
     /// <summary>
     /// Switches a player between themes. Every theme uses the same 14 colour slots, so any colour in a player that
@@ -36,6 +36,14 @@ namespace RBI
             C(0.953f, 0.757f, 0.788f), C(0.620f, 0.549f, 0.600f), C(0.726f, 0.627f, 0.655f), C(0.945f, 0.875f, 0.890f),
             C(1.000f, 0.957f, 0.965f), C(0.925f, 0.478f, 0.596f),
         };
+        // E_DX Rose Dawn, the light version, from E_DX-Rose's palette.json (variant "dawn"): the same slots, so blush
+        // backgrounds take the night slots and deep plum text the petal ones. rose-mid sits halfway between
+        // night4 and bloom1, as it does in Rose.
+        static readonly Color[] DawnSlots =
+        {
+            H(0xefe2e5), H(0xfbf4f5), H(0xf5e9ec), H(0xecd9de), H(0xdcc0c7), H(0xbd8391), H(0x933f53), H(0x9e475c),
+            H(0x8a3449), H(0x725a68), H(0x5c4452), H(0x3a2430), H(0x22121a), H(0xae3249),
+        };
         static readonly float[] BlackSlots = { .031f, .051f, .110f, .149f, .227f, .353f, .604f, .784f, .941f, .550f, .627f, .925f, .962f, .980f };
         static readonly float[] GraySlots = { .118f, .169f, .227f, .271f, .333f, .478f, .690f, .839f, .975f, .600f, .714f, .930f, .955f, .985f };
 
@@ -46,11 +54,13 @@ namespace RBI
         };
 
         static Color C(float r, float g, float b) => new Color(r, g, b, 1f);
+        static Color H(int rgb) => C(((rgb >> 16) & 0xff) / 255f, ((rgb >> 8) & 0xff) / 255f, (rgb & 0xff) / 255f);
 
         public static string Label(VideoRbiThemeId id)
         {
             switch (id)
             {
+                case VideoRbiThemeId.Dawn: return "E_DX Rose Dawn";
                 case VideoRbiThemeId.Black: return "Black";
                 case VideoRbiThemeId.Gray: return "Gray";
                 default: return "E_DX Rose";
@@ -61,6 +71,8 @@ namespace RBI
         {
             if (id == VideoRbiThemeId.Rose)
                 return RoseSlots;
+            if (id == VideoRbiThemeId.Dawn)
+                return DawnSlots;
             bool black = id == VideoRbiThemeId.Black;
             float[] g = black ? BlackSlots : GraySlots;
             Color[] slots = new Color[g.Length];
@@ -101,7 +113,7 @@ namespace RBI
                 return 0;
 
             Color[] to = Slots(theme);
-            Color[][] from = { Slots(VideoRbiThemeId.Rose), Slots(VideoRbiThemeId.Black), Slots(VideoRbiThemeId.Gray) };
+            Color[][] from = { Slots(VideoRbiThemeId.Rose), Slots(VideoRbiThemeId.Dawn), Slots(VideoRbiThemeId.Black), Slots(VideoRbiThemeId.Gray) };
             int changed = 0;
 
             foreach (Component c in root.GetComponentsInChildren<Component>(true))
@@ -247,7 +259,7 @@ namespace RBI
                 string file = Path.GetFileNameWithoutExtension(path);
                 foreach (string name in ThemedMaterials)
                 {
-                    if (file != name && file != name + " Black" && file != name + " Gray")
+                    if (file != name && file != name + " Dawn" && file != name + " Black" && file != name + " Gray")
                         continue;
                     string wanted = MaterialsRoot + "/" + name + (theme == VideoRbiThemeId.Rose ? "" : " " + theme) + ".mat";
                     Material themed = wanted == path ? null : AssetDatabase.LoadAssetAtPath<Material>(wanted);
@@ -286,7 +298,7 @@ namespace RBI
         public static void Open()
         {
             VideoRbiThemeWindow w = GetWindow<VideoRbiThemeWindow>(true, "VideoRBI Theme", true);
-            w.minSize = w.maxSize = new Vector2(420, 330);
+            w.minSize = w.maxSize = new Vector2(420, 380);
             w.selected = VideoRbiTheme.Current;
             w.Show();
         }

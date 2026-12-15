@@ -1,5 +1,16 @@
 # Changelog
 
+## VideoRBI 1.3.0-Gloaming
+
+> Rose, now in daylight
+
+### New
+- **E_DX Rose Dawn**, a light theme: soft blush backgrounds, deep plum text and rose accents, from the E_DX Rose palette. Pick it in **VideoRBI > Theme**. It recolours the controls and swaps in its own placeholder screens (logo, loading, syncing, audio and error screens, redrawn for a light background), screen material and audio ring. There's also a **Dawn** Color Profile next to Rose, Gray and Black.
+
+### Tidied
+- The repo's Unity project now says Unity 2022.3.22f1, the version VRChat's SDK 3.10.7 needs. It still said 2019.4.31f1.
+- `.gitignore` no longer lists `Packages/com.vrchat.vrcsdk3/`, a folder from before the VPM packages.
+
 ## VideoRBI 1.2.3-Smirr
 
 > Every client shows when it gives up

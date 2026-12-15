@@ -21,7 +21,7 @@ same moment. It comes with playlists, queues, livestreams, AudioLink and access 
   [[Input Proxy|Input-Proxy]], [[Dependent Source|Dependent-Source]]
 - [[Playlists and Queues|Playlists-and-Queues]]
 - [[Access Control|Access-Control]]: who can control the player
-- [[Colour Profiles|Colour-Profiles]]: Rose, Gray and Black control colours
+- [[Colour Profiles|Colour-Profiles]]: Rose, Rose Dawn, Gray and Black control colours
 - [[CommonRBI]]: the shared library, for people writing their own components
 - [[Moving from VideoTXL|Moving-from-VideoTXL]]
 

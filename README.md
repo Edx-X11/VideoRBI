@@ -30,7 +30,7 @@ Website and install button: **https://videorbi.etworks.xyz/** · Guides: **[the 
 | **Access control** | Limit control to the instance owner, master, first joiner, a whitelist or anyone. |
 | **Screens** | Render textures sized to the video, shared material updates, per-object overrides and VRSL DMX. |
 | **Audio** | Audio profiles and groups, fade zones, 2D/3D switching, AudioLink and VRSL Audio DMX. |
-| **E_DX Rose** | Rose controls and placeholder screens, with Gray and Black colour profiles too. |
+| **E_DX Rose** | Rose controls and placeholder screens, with a light E_DX Rose Dawn theme and neutral Gray and Black too. |
 
 ## Packages in this repo
 
