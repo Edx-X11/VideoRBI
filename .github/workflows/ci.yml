@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+# Lets the VCC listing read this repo's releases without hitting the anonymous rate limit.
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
