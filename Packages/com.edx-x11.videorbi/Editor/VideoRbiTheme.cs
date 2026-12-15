@@ -120,7 +120,7 @@ namespace RBI
             {
                 if (!c || c is Transform)
                     continue;
-                changed += Recolour(c, from, to);
+                changed += Recolour(c, from, to, theme == VideoRbiThemeId.Dawn);
             }
 
             foreach (ScreenManager sm in root.GetComponentsInChildren<ScreenManager>(true))
@@ -162,8 +162,13 @@ namespace RBI
         static GameObject PlayerRoot(GameObject go) => go;
 
         // Swaps every colour property on a component that sits on a theme slot.
-        static int Recolour(Component c, Color[][] from, Color[] to)
+        static int Recolour(Component c, Color[][] from, Color[] to, bool light)
         {
+            // Text and icons that are plain grey or white (not on a slot) read well on the dark themes but vanish
+            // on a light one, so a light theme turns them into its ink: the lighter the grey, the darker the ink.
+            // Only a Graphic's own colour: button tints multiply, so darkening them would darken whole buttons,
+            // and a mask's colour doesn't show.
+            bool inkable = light && c is UnityEngine.UI.Graphic && !c.GetComponent<UnityEngine.UI.Mask>();
             SerializedObject so = new SerializedObject(c);
             SerializedProperty p = so.GetIterator();
             int changed = 0;
@@ -175,6 +180,8 @@ namespace RBI
                     continue;
                 Color v = p.colorValue;
                 int slot = FindSlot(v, from);
+                if (slot < 0 && inkable && p.propertyPath == "m_Color")
+                    slot = InkSlot(v);
                 if (slot < 0)
                     continue;
                 Color n = to[slot];
@@ -204,6 +211,18 @@ namespace RBI
                 }
             }
             return -1;
+        }
+
+        // A light neutral grey or white as one of the text slots (petal0-3: 9-12), by lightness. -1 for anything else.
+        static int InkSlot(Color v)
+        {
+            float hi = Mathf.Max(v.r, Mathf.Max(v.g, v.b)), lo = Mathf.Min(v.r, Mathf.Min(v.g, v.b));
+            if (hi - lo > 0.02f || hi < 0.45f)
+                return -1;
+            if (hi >= 0.95f) return 12;
+            if (hi >= 0.85f) return 11;
+            if (hi >= 0.7f) return 10;
+            return 9;
         }
 
         static bool Same(Color a, Color b) =>
