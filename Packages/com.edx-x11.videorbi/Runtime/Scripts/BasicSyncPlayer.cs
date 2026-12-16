@@ -731,7 +731,8 @@ namespace RBI
 
         void SyncVideo()
         {
-            if (seekableSource)
+            // Only while playing: GetTime on a player with nothing loaded throws in the VRChat client and halts the behaviour.
+            if (seekableSource && localPlayerState == PLAYER_STATE_PLAYING)
             {
                 float offsetTime = Mathf.Clamp((float)Networking.GetServerTimeInSeconds() - _syncVideoStartNetworkTime, 0f, _currentPlayer.GetDuration());
                 if (Mathf.Abs(_currentPlayer.GetTime() - offsetTime) > syncThreshold)

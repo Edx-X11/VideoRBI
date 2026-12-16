@@ -1939,11 +1939,12 @@ namespace RBI
             if (_pendingLoadTime > 0 && Time.time > _pendingLoadTime)
                 _StartVideoLoad();
 
-            if (seekableSource)
+            // Only ask the player for its time while a video is playing: in the VRChat client, GetTime on a player with nothing
+            // loaded throws, and Udon halts the whole behaviour.
+            if (seekableSource && playerState == VIDEO_STATE_PLAYING)
             {
                 float videoTime = videoMux.VideoTime;
 
-                if (playerState == VIDEO_STATE_PLAYING)
                 {
                     float position = Mathf.Floor(videoTime);
                     if (position != previousTrackPosition)
@@ -2015,7 +2016,7 @@ namespace RBI
 
         void SyncVideo()
         {
-            if (!seekableSource)
+            if (!seekableSource || playerState != VIDEO_STATE_PLAYING)
                 return;
 
             float duration = videoMux.VideoDuration;
