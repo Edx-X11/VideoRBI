@@ -1,5 +1,12 @@
 # Changelog
 
+## VideoRBI 1.3.1-Snell
+
+> Quiet until there's something to play
+
+### Fixed
+- In VRChat, the Sync and Basic Sync players asked the video player for its time every frame even with nothing loaded. With nothing loaded, VRChat's player throws an error there, and Udon then stops the whole player for the rest of the session. They now ask only while a video is playing.
+
 ## VideoRBI 1.3.0-Gloaming
 
 > Rose, now in daylight
