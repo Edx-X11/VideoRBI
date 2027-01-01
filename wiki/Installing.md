@@ -15,6 +15,8 @@ VideoRBI is installed with the VRChat Creator Companion (VCC).
 ## Requirements
 
 - A VRChat world project (VRChat Worlds SDK 3.8 or newer) on Unity 2022.3.
+- Stay on Unity 2022.3 for now. The VRChat app itself runs on Unity 6, but the Unity 6 SDK (3.11) is still in beta and
+  moving a project to it can't be undone.
 - UdonSharp, which comes with the Worlds SDK.
 - Optional: AudioLink or VRSL, if you want the player to drive them.
 

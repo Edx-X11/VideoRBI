@@ -1,5 +1,16 @@
 # Changelog
 
+## VideoRBI 1.3.2-Drookit
+
+> Press the buttons in any order you like
+
+### Fixed
+- Changing the quality or switching between Video and Stream before anything had loaded could stop the player for the rest of the session in VRChat. 1.3.1 fixed the same fault for the per-frame checks; this fixes the places it was left: source switching, the video manager's time and length, the debug panel, and Stop on the Basic Sync player.
+- The video manager never passed on its "play" event, so scripts listening for it heard nothing.
+
+### Docs
+- The install guide says to stay on Unity 2022.3 while VRChat's Unity 6 SDK is in beta.
+
 ## VideoRBI 1.3.1-Snell
 
 > Quiet until there's something to play

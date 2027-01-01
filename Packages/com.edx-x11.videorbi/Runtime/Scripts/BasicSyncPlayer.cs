@@ -450,7 +450,8 @@ namespace RBI
         {
             DebugLog("Stop video");
 
-            if (seekableSource)
+            // Only while playing: GetTime with nothing loaded halts the player in the VRChat client.
+            if (seekableSource && localPlayerState == PLAYER_STATE_PLAYING)
                 _lastVideoPosition = _currentPlayer.GetTime();
 
             localPlayerState = PLAYER_STATE_STOPPED;

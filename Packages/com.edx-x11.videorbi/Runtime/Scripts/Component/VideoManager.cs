@@ -296,6 +296,12 @@ namespace RBI
             return activeSource >= 0 && activeSource < sources.Length && sources[activeSource];
         }
 
+        // The player can only be asked about its time or length while this is true (see VideoSource.HasVideo).
+        bool _ActiveSourceHasVideo()
+        {
+            return activeVideoPlayer && _ActiveSourceValid() && sources[activeSource].HasVideo;
+        }
+
         public int ActiveSourceType
         {
             get
@@ -476,7 +482,7 @@ namespace RBI
         {
             get
             {
-                if (!activeVideoPlayer)
+                if (!_ActiveSourceHasVideo())
                     return false;
 
                 if (_usingTrace) _DebugTrace(sources[activeSource], $"Trace: IsPlaying (VM:VideoIsPlaying, FC={Time.frameCount})");
@@ -490,7 +496,7 @@ namespace RBI
         {
             get
             {
-                if (!activeVideoPlayer)
+                if (!_ActiveSourceHasVideo())
                     return false;
 
                 if (_usingTrace) _DebugTrace(sources[activeSource], $"Trace: GetDuration (VM:IsSeekable, FC={Time.frameCount})");
@@ -505,7 +511,7 @@ namespace RBI
         {
             get
             {
-                if (!activeVideoPlayer)
+                if (!_ActiveSourceHasVideo())
                     return 0;
 
                 if (_usingTrace) _DebugTrace(sources[activeSource], $"Trace: GetTime (VM:VideoTime, FC={Time.frameCount})");
@@ -519,7 +525,7 @@ namespace RBI
         {
             get
             {
-                if (!activeVideoPlayer)
+                if (!_ActiveSourceHasVideo())
                     return 0;
 
                 if (_usingTrace) _DebugTrace(sources[activeSource], $"Trace: GetDuration (VM:VideoDuration, FC={Time.frameCount})");
@@ -642,13 +648,10 @@ namespace RBI
             prevSource = activeSource;
             if (prevSource >= 0)
             {
-                if (_usingTrace) _DebugTrace(sources[activeSource], $"Trace: IsPlaying (VM:_UpdateSource, FC={Time.frameCount})");
-                PreviousStatePlaying = activeVideoPlayer.IsPlaying;
-                if (_usingTrace) _DebugTrace(sources[activeSource], "Trace: GetTime (VM:_UpdateSource)");
-                PreviousStateTime = activeVideoPlayer.GetTime();
-                if (_usingTrace) _DebugTrace(sources[activeSource], "Trace: GetDuration (VM:_UpdateSource)");
-                PreviousStateDuration = activeVideoPlayer.GetDuration();
-                if (_usingTrace) _DebugTrace(sources[activeSource], $"Trace:   IsPlaying -> {PreviousStatePlaying}, GetTime -> {PreviousStateTime}, GetDuration -> {PreviousStateDuration}");
+                // These read as stopped, at 0, when nothing is loaded yet (e.g. picking a quality before the first video)
+                PreviousStatePlaying = VideoIsPlaying;
+                PreviousStateTime = VideoTime;
+                PreviousStateDuration = VideoDuration;
 
                 sources[prevSource]._VideoStop(1);
             }
@@ -885,8 +888,8 @@ namespace RBI
                         debugState._SetValue("active.isPlaying", player.IsPlaying.ToString());
                         debugState._SetValue("active.isReady", player.IsReady.ToString());
                         debugState._SetValue("active.loop", player.Loop.ToString());
-                        debugState._SetValue("active.duration", player.GetDuration().ToString());
-                        debugState._SetValue("active.time", player.GetTime().ToString());
+                        debugState._SetValue("active.duration", source.HasVideo ? player.GetDuration().ToString() : "--");
+                        debugState._SetValue("active.time", source.HasVideo ? player.GetTime().ToString() : "--");
                     }
                 }
             }

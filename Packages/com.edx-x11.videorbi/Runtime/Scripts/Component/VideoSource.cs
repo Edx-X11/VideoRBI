@@ -68,6 +68,10 @@ namespace RBI
         public short VideoSourceType { get; private set; }
         public VideoSourceEvent LastEvent { get; private set; }
 
+        // True from the moment a video is ready until it's stopped or replaced. In the VRChat client, asking a player with
+        // nothing loaded for its time throws and Udon halts the behaviour that asked, so check this before reading it.
+        public bool HasVideo { get; private set; }
+
         public int ID
         {
             get { return id; }
@@ -204,6 +208,7 @@ namespace RBI
             if (traceLogging) _DebugTrace($"Trace: Event OnVideoReady, FC={Time.frameCount}");
 
             LastEvent = VideoSourceEvent.Ready;
+            HasVideo = true;
             if (videoMux)
                 videoMux._OnVideoReady(id);
         }
@@ -213,6 +218,7 @@ namespace RBI
             if (traceLogging) _DebugTrace($"Trace: Event OnVideoStart, FC={Time.frameCount}");
 
             LastEvent = VideoSourceEvent.Start;
+            HasVideo = true;
             if (videoMux)
                 videoMux._OnVideoStart(id);
         }
@@ -258,7 +264,7 @@ namespace RBI
             if (traceLogging) _DebugTrace($"Trace: Event OnVideoPlay, FC={Time.frameCount}");
 
             LastEvent = VideoSourceEvent.Play;
-            if (!videoMux)
+            if (videoMux)
                 videoMux._OnVideoPlay(id);
         }
 
@@ -287,6 +293,7 @@ namespace RBI
             if (!videoPlayer)
                 return;
 
+            HasVideo = false;
             if (traceLogging) _DebugTrace($"Trace: Stop (_VideoStop, FC={Time.frameCount})");
             videoPlayer.Stop();
             if (traceLogging) _DebugTrace("Trace:   Stop -> Done");
@@ -315,6 +322,7 @@ namespace RBI
             if (!videoPlayer)
                 return;
 
+            HasVideo = false;
             if (traceLogging) _DebugTrace($"Trace: LoadURL({url}) (_VideoLoadURL, FC={Time.frameCount})");
             videoPlayer.LoadURL(url);
             if (traceLogging) _DebugTrace("Trace:   LoadURL -> Done");
